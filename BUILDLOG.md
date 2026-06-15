@@ -1,0 +1,1 @@
+June 14: updated requirements and started component selection research
