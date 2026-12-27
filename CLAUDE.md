@@ -24,9 +24,10 @@ The first version of this project (June 2026) was a custom STM32 flight controll
 ## Known traps
 - `sim/models/bitcraze_crazyflie_2/cf2.xml` has placeholder actuators. Its own README says the limits are arbitrary.
   Moment authority is only 1e-5 N m, so the drone can barely rotate, and the moment signs are negative.
-  Do not tune against it. Milestone 1 replaces it with four motor thrusts in our own model file.
+  Do not tune against it. Use `sim/quad.xml` through `sim/plant.py`, which has four motor thrusts with lag.
 - That model is 27 g. The Crazyflie 2.1+ is listed at 29 g. Keep mass as a parameter.
 - MuJoCo quaternions are [w, x, y, z]. SciPy defaults to [x, y, z, w].
+- Markers drawn with `mjv_initGeom`: a cylinder takes [radius, half length, 0], and an arrow from `mjv_connector` draws at half length.
 
 ## Working rules
 - SI units and radians in code. World frame is x forward, y left, z up. State it in any new module.

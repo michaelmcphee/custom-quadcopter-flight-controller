@@ -1,6 +1,6 @@
 # Plan
 
-Current milestone: **1**
+Current milestone: **2**
 
 Each milestone ends with something worth showing, so stopping after any of them still leaves a finished piece of work.
 
