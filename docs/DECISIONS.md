@@ -3,7 +3,7 @@
 Newest first. Add an entry when a choice would be annoying to rediscover.
 
 ## 2026-12-27: PID loop speeds and setpoint weighting
-The velocity integral ignores reference changes (setpoint weighting). A plain integral on position error settled in 6.4 s instead of 3.3 s.
+The velocity integral ignores reference changes (setpoint weighting). A plain integral on position error settled in 6.4 s instead of 3.5 s.
 Tilt poles are at 26 rad/s. At 18 rad/s the time responses looked fine, but the attitude and velocity loops interacted and the worst mode had a damping ratio of 0.31. It is now 0.71.
 Cost: the delay margin fell from 32 ms to 18 ms. In simulation 16 ms of delay flies and 20 ms does not. Check the real loop delay before milestone 5.
 

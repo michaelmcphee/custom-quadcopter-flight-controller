@@ -7,7 +7,7 @@ Read `docs/PLAN.md` for the current milestone and `docs/DECISIONS.md` before you
 
 ## Status of older files
 The first version of this project (June 2026) was a custom STM32 flight controller PCB on a 5-inch drone. That is dropped.
-`README.md`, `BUILDLOG.md`, `hardware/`, and the Word, PDF and diagram files in `docs/` describe it. Treat them as history, not requirements.
+`BUILDLOG.md`, `hardware/`, and the Word, PDF and diagram files in `docs/` describe it. Treat them as history, not requirements.
 
 ## Setup
 - Windows. The repo lives in OneDrive on purpose. Do not suggest moving it.

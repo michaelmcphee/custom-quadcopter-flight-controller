@@ -25,7 +25,7 @@ Default choice is a Crazyflie 2.1+ (see `DECISIONS.md`). Recheck price and stock
 - [x] Cascaded PID: rate, attitude, then altitude and position
 - [x] Hover and push-recovery test with numeric limits
 - [x] Video and step-response plot in `out/`, best one copied to `docs/img/`
-- [ ] Rewrite `README.md` around the new goal, using that video
+- [x] Rewrite `README.md` around the new goal, using that video
 
 ## Later milestones
 Write the task list for a milestone only when it starts.
