@@ -2,6 +2,15 @@
 
 Newest first. Add an entry when a choice would be annoying to rediscover.
 
+## 2026-12-27: PID loop speeds and setpoint weighting
+The velocity integral ignores reference changes (setpoint weighting). A plain integral on position error settled in 6.4 s instead of 3.3 s.
+Tilt poles are at 26 rad/s. At 18 rad/s the time responses looked fine, but the attitude and velocity loops interacted and the worst mode had a damping ratio of 0.31. It is now 0.71.
+Cost: the delay margin fell from 32 ms to 18 ms. In simulation 16 ms of delay flies and 20 ms does not. Check the real loop delay before milestone 5.
+
+## 2026-12-27: Inertia from the Bitcraze firmware
+`control/params.py` uses the firmware values (Foerster, ETH Zurich), measured on the 27 g Crazyflie 2.0. The Menagerie model is about 45 percent higher in roll and pitch.
+Neither is for the 29 g 2.1+, so tests also fly the higher value.
+
 ## 2026-12-27: Controls first, no custom PCB
 The custom flight controller PCB is dropped. It is a common project, it delays all control work until the end, and the goal is controls and autonomy.
 What is lost: board layout and hardware bring-up experience. Reopen only if a real need appears that no off-the-shelf board meets.

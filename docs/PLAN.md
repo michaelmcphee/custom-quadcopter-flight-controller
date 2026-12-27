@@ -19,12 +19,12 @@ Buy nothing before milestone 3 passes. Milestones 0 to 4 cost nothing.
 Default choice is a Crazyflie 2.1+ (see `DECISIONS.md`). Recheck price and stock at that time.
 
 ## Milestone 1 tasks
-- [ ] Parameter file: mass, inertia, arm length, motor thrust and torque limits, motor lag, each with a source
-- [ ] Our own model file with four motor thrusts, plus tests for hover thrust and the sign of roll, pitch and yaw
-- [ ] Motor mixer with saturation, plus tests
-- [ ] Cascaded PID: rate, attitude, then altitude and position
-- [ ] Hover and push-recovery test with numeric limits
-- [ ] Video and step-response plot in `out/`, best one copied to `docs/img/`
+- [x] Parameter file: mass, inertia, arm length, motor thrust and torque limits, motor lag, each with a source
+- [x] Our own model file with four motor thrusts, plus tests for hover thrust and the sign of roll, pitch and yaw
+- [x] Motor mixer with saturation, plus tests
+- [x] Cascaded PID: rate, attitude, then altitude and position
+- [x] Hover and push-recovery test with numeric limits
+- [x] Video and step-response plot in `out/`, best one copied to `docs/img/`
 - [ ] Rewrite `README.md` around the new goal, using that video
 
 ## Later milestones

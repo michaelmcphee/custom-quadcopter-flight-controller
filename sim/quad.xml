@@ -1,0 +1,71 @@
+<mujoco model="four motor quad">
+  <!-- Our own model. Geometry only: mass, inertia, rotor positions, limits and lag are filled in
+       by sim/plant.py from control/params.py. Meshes are from Bitcraze via MuJoCo Menagerie (MIT License).
+       World and body frames: x forward, y left, z up. Air values are the ones in the Menagerie model. -->
+  <compiler inertiafromgeom="false" meshdir="models/bitcraze_crazyflie_2/assets" autolimits="true"/>
+  <option integrator="RK4" timestep="0.001" density="1.225" viscosity="1.8e-5"/>
+  <statistic meansize=".05" extent="1" center="0 0 0.7"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.35 0.35 0.35" specular="0 0 0"/>
+    <quality shadowsize="4096"/>
+    <map znear="0.01" shadowclip="0.6"/>
+  </visual>
+
+  <default>
+    <default class="visual">
+      <geom group="2" type="mesh" contype="0" conaffinity="0"/>
+    </default>
+  </default>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.75 0.82 0.9" rgb2="0.35 0.45 0.6" width="512" height="3072"/>
+    <texture type="2d" name="floor" builtin="checker" mark="edge" rgb1="0.32 0.38 0.45" rgb2="0.26 0.32 0.39"
+      markrgb="0.6 0.65 0.7" width="300" height="300"/>
+    <material name="floor" texture="floor" texuniform="true" texrepeat="2 2"/>
+    <material name="light_plastic" rgba="0.792 0.820 0.933 1"/>
+    <material name="green_board" rgba="0.109 0.184 0 1"/>
+    <material name="gold" rgba="0.969 0.878 0.6 1"/>
+    <material name="grey" rgba="0.631 0.659 0.678 1"/>
+    <material name="chrome" rgba="0.898 0.898 0.898 1"/>
+    <material name="black" rgba="0.102 0.102 0.102 1"/>
+    <material name="white" rgba="1 1 1 1"/>
+    <mesh file="cf2_0.obj"/>
+    <mesh file="cf2_1.obj"/>
+    <mesh file="cf2_2.obj"/>
+    <mesh file="cf2_3.obj"/>
+    <mesh file="cf2_4.obj"/>
+    <mesh file="cf2_5.obj"/>
+    <mesh file="cf2_6.obj"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="floor"/>
+    <body name="quad" pos="0 0 0.03">
+      <freejoint name="root"/>
+      <inertial pos="0 0 0" mass="1" diaginertia="1 1 1"/>
+      <geom mesh="cf2_0" material="light_plastic" class="visual"/>
+      <geom mesh="cf2_1" material="green_board" class="visual"/>
+      <geom mesh="cf2_2" material="gold" class="visual"/>
+      <geom mesh="cf2_3" material="grey" class="visual"/>
+      <geom mesh="cf2_4" material="chrome" class="visual"/>
+      <geom mesh="cf2_5" material="black" class="visual"/>
+      <geom mesh="cf2_6" material="white" class="visual"/>
+      <geom name="hull" type="box" size="0.045 0.045 0.014" group="3" rgba="1 0 0 0.3"/>
+      <site name="m1"/>
+      <site name="m2"/>
+      <site name="m3"/>
+      <site name="m4"/>
+    </body>
+  </worldbody>
+
+  <!-- Input is commanded thrust in N. "filterexact" is a first-order lag, which is the motor model. -->
+  <actuator>
+    <general name="m1" site="m1" dyntype="filterexact" gainprm="1" ctrlrange="0 1"/>
+    <general name="m2" site="m2" dyntype="filterexact" gainprm="1" ctrlrange="0 1"/>
+    <general name="m3" site="m3" dyntype="filterexact" gainprm="1" ctrlrange="0 1"/>
+    <general name="m4" site="m4" dyntype="filterexact" gainprm="1" ctrlrange="0 1"/>
+  </actuator>
+</mujoco>
