@@ -41,6 +41,8 @@ class State:
 class Reference:
     pos: np.ndarray
     yaw: float = 0.0
+    vel: np.ndarray = field(default_factory=lambda: np.zeros(3))
+    accel: np.ndarray = field(default_factory=lambda: np.zeros(3))
 
 
 def attitude_gains(tau: float, p: float, wn: float, zeta: float) -> tuple[float, float, float]:
@@ -137,12 +139,13 @@ class CascadedPID:
     def _position(self, s: State, ref: Reference, angles: np.ndarray, dt: float):
         g = self.g
         pole = np.array(g.disturbance_pole)
-        speed_ref = np.clip(g.kx * (ref.pos - s.pos), -g.speed_max, g.speed_max)
+        speed_ref = np.clip(ref.vel + g.kx * (ref.pos - s.pos), -g.speed_max, g.speed_max)
         error = speed_ref - s.vel
         # PI on velocity, with the setpoint weighted by kv and the measurement by kv + pole.
         # That puts a zero on top of the integrator pole for reference changes, so a step does not
         # charge the integral and cause overshoot. A disturbance still sees the full integral action.
-        accel = g.kv * error - pole * s.vel + self.vel_integral
+        # Feedforward: with no error and no disturbance, this returns exactly ref.accel.
+        accel = ref.accel + g.kv * error - pole * (s.vel - ref.vel) + self.vel_integral
 
         horizontal_max = GRAVITY * np.tan(g.tilt_max)
         size = np.hypot(*accel[:2])
@@ -156,10 +159,11 @@ class CascadedPID:
 
         self.accel_ref = accel
         c, si = np.cos(ref.yaw), np.sin(ref.yaw)
-        up = max(GRAVITY + accel[2], 0.3 * GRAVITY)
+        # Divide by g alone, not by g + accel[2]. That contains the height integral, which carries mass
+        # error and not real acceleration: 20 percent extra mass would make every tilt 20 percent too small.
         forward, left = c * accel[0] + si * accel[1], -si * accel[0] + c * accel[1]
-        pitch = np.arctan2(forward, up)
-        roll = np.arctan2(-left * np.cos(pitch), up)
+        pitch = np.arctan2(forward, GRAVITY)
+        roll = np.arctan2(-left * np.cos(pitch), GRAVITY)
         self.angle_ref = np.array([
             np.clip(roll, -g.tilt_max, g.tilt_max), np.clip(pitch, -g.tilt_max, g.tilt_max), ref.yaw])
 

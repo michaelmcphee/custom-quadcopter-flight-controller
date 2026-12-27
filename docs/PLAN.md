@@ -1,6 +1,6 @@
 # Plan
 
-Current milestone: **2**
+Current milestone: **3**
 
 Each milestone ends with something worth showing, so stopping after any of them still leaves a finished piece of work.
 
@@ -26,6 +26,15 @@ Default choice is a Crazyflie 2.1+ (see `DECISIONS.md`). Recheck price and stock
 - [x] Hover and push-recovery test with numeric limits
 - [x] Video and step-response plot in `out/`, best one copied to `docs/img/`
 - [x] Rewrite `README.md` around the new goal, using that video
+
+## Milestone 2 tasks
+- [x] Shared test: figure-eight path, wind with rotor drag, error table and plot, PID baseline (`python -m sim.path_benchmark`)
+- [x] LQR design in `control/lqr.py`: model with motor lag and integral states, weights, sign test, pole and margin tests
+- [x] LQR passes the same step and push tests as the PID, with all imperfections
+- [x] LQR added to the path benchmark, with table and plot. Report it even if the PID wins.
+- [x] Side-by-side video in `out/`, best one copied to `docs/img/`, and `README.md` updated
+
+Result, five seeds: PID 1.6 cm RMS and LQR 1.8 cm on the nominal drone. The PID is ahead on every drone and seed.
 
 ## Later milestones
 Write the task list for a milestone only when it starts.

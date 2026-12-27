@@ -1,5 +1,5 @@
 """Runs a controller against the simulated drone and records what happened. SI units, z up."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import mujoco
 import numpy as np
@@ -7,6 +7,7 @@ import numpy as np
 from control.params import CRAZYFLIE, QuadParams
 from control.pid import RATE_HZ, Reference, State
 from sim.plant import REST_HEIGHT, build_model
+from sim.wind import Wind, drag_force
 
 
 @dataclass(frozen=True)
@@ -35,9 +36,23 @@ class Imperfections:
     motor_gain: tuple[float, ...] = (0.95, 1.05, 1.0, 1.0)  # thrust error per motor
 
 
+# Drones that differ from the one the controllers were designed for.
+CASES = {
+    "nominal drone": CRAZYFLIE,
+    "mass +20%": replace(CRAZYFLIE, mass=1.2 * CRAZYFLIE.mass),
+    "mass -20%": replace(CRAZYFLIE, mass=0.8 * CRAZYFLIE.mass),
+    "motor lag +20%": replace(CRAZYFLIE, motor_tau=1.2 * CRAZYFLIE.motor_tau),
+    "inertia +45%": replace(CRAZYFLIE, inertia=tuple(1.45 * np.array(CRAZYFLIE.inertia))),  # Menagerie's value
+}
+
+
 def simulate(controller, reference, duration, plant: QuadParams = CRAZYFLIE, pushes: tuple[Push, ...] = (),
-             imperfections: Imperfections | None = None, seed=0, start=(0, 0, REST_HEIGHT), on_step=None):
-    """`reference` maps time to Reference. `on_step(model, data, t)` runs once per controller step."""
+             imperfections: Imperfections | None = None, seed=0, start=(0, 0, REST_HEIGHT), on_step=None,
+             wind: Wind | None = None):
+    """`reference` maps time to Reference. `on_step(model, data, t)` runs once per controller step.
+
+    Rotor drag is only modelled when `wind` is given. For drag in still air, pass zero mean and gust.
+    """
     model = build_model(plant)
     data = mujoco.MjData(model)
     data.qpos[:3] = start
@@ -50,15 +65,17 @@ def simulate(controller, reference, duration, plant: QuadParams = CRAZYFLIE, pus
     gain = np.array(imp.motor_gain) if imp else np.ones(4)
     queue = [data.ctrl.copy()] * (imp.delay_steps if imp else 0)
     body = model.body("quad").id
-    log = {k: [] for k in ("t", "pos", "vel", "quat", "omega", "motors", "ref", "push")}
+    log = {k: [] for k in ("t", "pos", "vel", "quat", "omega", "motors", "ref", "push", "wind")}
+    steps = round(duration * RATE_HZ)
+    air = wind.series(steps, 1 / RATE_HZ, seed) if wind else np.zeros((steps, 3))
 
-    for k in range(round(duration * RATE_HZ)):
+    for k in range(steps):
         t = k / RATE_HZ
         mujoco.mj_forward(model, data)
         ref: Reference = reference(t)
         s = State(data.qpos[:3].copy(), data.qvel[:3].copy(), data.qpos[3:7].copy(), data.qvel[3:6].copy())
         force = sum((p.at(t) for p in pushes), np.zeros(3))
-        for key, value in zip(log, (t, s.pos, s.vel, s.quat, s.omega, data.act.copy(), ref.pos, force)):
+        for key, value in zip(log, (t, s.pos, s.vel, s.quat, s.omega, data.act.copy(), ref.pos, force, air[k])):
             log[key].append(value)
         if on_step:
             on_step(model, data, t)
@@ -68,6 +85,8 @@ def simulate(controller, reference, duration, plant: QuadParams = CRAZYFLIE, pus
             mujoco.mju_quatIntegrate(s.quat, rng.normal(0, imp.angle, 3), 1.0)
         queue.append(controller.update(s, ref))
         data.ctrl[:] = np.clip(queue.pop(0) * gain, 0, plant.thrust_max)
+        if wind:
+            force = force + drag_force(plant, data.xmat[body].reshape(3, 3), data.qvel[:3], air[k])
         data.xfrc_applied[body, :3] = force
         mujoco.mj_step(model, data, substeps)
     return {k: np.array(v) for k, v in log.items()}

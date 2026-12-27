@@ -1,30 +1,9 @@
-"""Cascaded PID: signs, linear margins, then simulated steps and pushes against numeric limits.
-
-Limits were fixed before tuning. Nominal means true state, no delay, exact parameters.
-"""
-from dataclasses import replace
-
+"""Cascaded PID: signs and linear margins. Limits were fixed before tuning. Flights are in test_flight.py."""
 import numpy as np
-import pytest
 
 from control.params import CRAZYFLIE as P
 from control.params import GRAVITY
-from control.pid import CascadedPID, Gains, Reference, State, euler
-from sim.run import Imperfections, Push, simulate, step_metrics
-
-BAND = 0.02  # m, settling band
-ROUGH = Imperfections()
-CASES = {
-    "noise, delay, uneven motors": P,
-    "mass +20%": replace(P, mass=1.2 * P.mass),
-    "mass -20%": replace(P, mass=0.8 * P.mass),
-    "motor lag +20%": replace(P, motor_tau=1.2 * P.motor_tau),
-    "inertia +45%": replace(P, inertia=tuple(1.45 * np.array(P.inertia))),  # Menagerie's value
-}
-
-
-def hold(*pos, yaw=0.0):
-    return lambda t: Reference(np.array(pos, float), yaw)
+from control.pid import CascadedPID, Gains, Reference, State
 
 
 # 1. Signs
@@ -94,48 +73,14 @@ def test_closed_loop_poles_are_stable_and_damped():
     assert (-poles.real / np.abs(poles)).min() > 0.5
 
 
-# 3. Simulation
+# 4. Tilt
 
-@pytest.mark.parametrize("axis", [0, 1, 2])
-def test_nominal_step(axis):
-    start = np.array([0, 0, 1.0])
-    target = start + np.eye(3)[axis]
-    log = simulate(CascadedPID(), hold(*target), 6, start=start)
-    overshoot, settling, rms = step_metrics(log["t"], log["pos"][:, axis], start[axis], target[axis], BAND)
-    assert overshoot < 0.10 and settling < 4.0 and rms < 0.01
-
-
-def test_nominal_yaw_step():
-    log = simulate(CascadedPID(), hold(0, 0, 1, yaw=1.0), 6, start=(0, 0, 1))
-    yaw = np.array([euler(q)[2] for q in log["quat"]])
-    overshoot, settling, rms = step_metrics(log["t"], yaw, 0.0, 1.0, 0.02)
-    assert overshoot < 0.10 and settling < 4.0 and rms < 0.01
-    assert np.abs(log["pos"] - [0, 0, 1]).max() < 0.05
-
-
-@pytest.mark.parametrize("name", CASES)
-def test_takeoff_step_and_push_with_imperfections(name):
-    """Same limits as nominal, worst of three seeds."""
-    push = Push(6.0, 0.1, (0.15, 0, 0))
-    def reference(t):
-        return Reference(np.array([0, 1.0 if t >= 10 else 0.0, 1.0]))
-    for seed in range(3):
-        log = simulate(CascadedPID(), reference, 16, CASES[name], (push,), ROUGH, seed)
-        t, pos = log["t"], log["pos"]
-        up = t < 6
-        overshoot, settling, rms = step_metrics(t[up], pos[up, 2], pos[0, 2], 1.0, BAND)
-        assert overshoot < 0.10 and settling < 4.0 and rms < 0.01, f"takeoff, seed {seed}"
-
-        after = (t >= 6) & (t < 10)
-        distance = np.linalg.norm(pos[after] - [0, 0, 1], axis=1)
-        assert distance.max() < 0.35, f"push, seed {seed}"
-        assert np.flatnonzero(distance > 0.05)[-1] / 500 < 3.0, f"recovery, seed {seed}"
-
-        side = t >= 10
-        overshoot, settling, rms = step_metrics(t[side], pos[side, 1], 0.0, 1.0, BAND)
-        assert overshoot < 0.10 and settling < 4.0 and rms < 0.01, f"side step, seed {seed}"
-
-
-def test_integral_removes_a_steady_side_force():
-    log = simulate(CascadedPID(), hold(0, 0, 1), 10, pushes=(Push(0, 10, (0.02, 0, 0)),), start=(0, 0, 1))
-    assert np.abs(log["pos"][-500:] - [0, 0, 1]).max() < 0.01
+def test_height_integral_does_not_change_the_tilt():
+    """The height integral carries mass error. It is not real vertical acceleration, so tilt must ignore it."""
+    ref = Reference(np.zeros(3), accel=np.array([1.0, 0, 0]))
+    still = State(np.zeros(3), np.zeros(3), np.array([1.0, 0, 0, 0]), np.zeros(3))
+    for integral in (0.0, 0.2 * GRAVITY, -0.2 * GRAVITY):  # what a mass error of 20 percent leaves behind
+        c = CascadedPID()
+        c.vel_integral[2] = integral
+        c.update(still, ref)
+        assert np.isclose(c.angle_ref[1], np.arctan2(1.0, GRAVITY))

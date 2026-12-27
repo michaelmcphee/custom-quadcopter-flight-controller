@@ -10,6 +10,8 @@ Sources
 [MIX]  same commit, src/modules/src/power_distribution_quadrotor.c
 [ESC]  Eschmann, Albani, Loianno, "Data-Driven System Identification of Quadrotors Subject to
        Motor Delays", arXiv 2404.07837v2, section IV
+[GYM]  github.com/utiasDSL/gym-pybullet-drones, commit 5e0d73a, assets/cf2x.urdf and _drag in
+       envs/BaseAviary.py, which credits J. Foerster's identification of the Crazyflie 2.0
 """
 from dataclasses import dataclass
 from math import sqrt
@@ -28,6 +30,10 @@ class QuadParams:
     # Real motors stop below about 0.013 N ([FW] THRUST_MIN). The simulator allows 0.
     torque_per_thrust: float = 0.0069928948992470565  # m [FW] THRUST2TORQUE, 2.1+ propellers
     motor_tau: float = 0.072  # s, first-order thrust lag [ESC], identified on a Crazyflie
+    # N per m/s of air speed, body x, y, z. ESTIMATE for the 2.1+: [GYM] is for 2.0 propellers.
+    # [GYM] gives 9.1785e-7 (x, y) and 10.311e-7 (z) times the sum of rotor speeds in rad/s.
+    # That sum is 6284 rad/s at hover for 29 g, from its 3.16e-10 N/rpm^2. We hold it constant.
+    drag: tuple[float, float, float] = (0.00577, 0.00577, 0.00648)
 
     @property
     def hover_thrust(self) -> float:
