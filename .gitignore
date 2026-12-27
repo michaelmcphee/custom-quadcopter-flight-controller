@@ -1,0 +1,18 @@
+# Private notes for Claude Code
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+
+# Generated
+out/
+__pycache__/
+*.pyc
+.pytest_cache/
+MUJOCO_LOG.TXT
+
+# Environments belong outside OneDrive
+.venv/
+venv/
+
+# Office lock files
+~$*
