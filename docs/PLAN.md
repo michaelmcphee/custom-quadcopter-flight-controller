@@ -26,9 +26,9 @@ Order matters: measure one motor and finish the checklist before paying for boar
 
 While waiting for parts
 - [x] Design, parts list and a check against manuals and datasheets (`DESIGN.md`, `SHOPPING.md`, `python -m sim.design_check`)
-- [ ] **Next:** the final check in [SHOPPING.md](SHOPPING.md), then the owner orders from Rotor Village, Amazon and DigiKey. The carts were checked once on 2026-12-30, 228.49 CAD in total. Tick this when the owner says all three are placed
+- [x] Final check in [SHOPPING.md](SHOPPING.md), then the owner ordered from Rotor Village, Amazon and DigiKey on 2026-12-30
 - [x] Frame, motor fit gauge and motor test stand, ready to print and checked against the parts list (`hardware/frame/frame.py`, `tests/test_frame.py`). Settings are in `DESIGN.md`, Frame
-- [ ] Print the fit gauge and the test stand. Print the frame once a motor has been tried in the gauge, and set `BORE` first if another ring holds better
+- [ ] **Next:** print the fit gauge and the test stand. Print the frame once a motor has been tried in the gauge, and set `BORE` first if another ring holds better
 - [ ] Circuit in KiCad from the tables in `DESIGN.md`, every part with its JLCPCB number and in stock. KiCad is not installed yet, so ask first
 - [ ] Board layout, all parts on one side. Files for the board, parts list and part positions. Not ordered yet
 
