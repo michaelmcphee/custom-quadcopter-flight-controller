@@ -12,16 +12,16 @@ What to buy is in [SHOPPING.md](SHOPPING.md).
 
 | | Value | Where it comes from |
 |---|---|---|
-| Mass | 66 g | Parts list in `sim/parts.py`. Frame, processor, antenna and wiring weights are ESTIMATE. The simulator uses 65 g |
+| Mass | 71 g | Parts list in `sim/parts.py`. The frame is from the slicer. Processor, antenna and wiring weights are ESTIMATE |
 | Size | 80 mm between motors, 155 mm across the propellers | Our choice |
 | Thrust, all four motors | 120 g with 3.5 V at the motors, 154 g with 4.2 V | [Measured by notblackmagic.com](https://notblackmagic.com/projects/motor-test-stand/) on a generic motor of this size with a 75 mm propeller |
-| Thrust to weight, full throttle | 2.0 on a full battery, 1.7 half empty, 1.5 nearly empty | Same, after the voltage lost in battery, plug, wires and switches. That loss is an ESTIMATE, 0.4 to 0.5 V with all four motors full on |
-| Hover current | about 4.2 A | Same measurements, plus 1.1 W of electronics |
+| Thrust to weight, full throttle | 1.8 on a full battery, 1.6 half empty, 1.4 nearly empty | Same, after the voltage lost in battery, plug, wires and switches. That loss is an ESTIMATE, 0.4 to 0.5 V with all four motors full on |
+| Hover current | about 4.7 A | Same measurements, plus 1.1 W of electronics |
 | Largest current | about 13 A for short moments | Same. The battery plug is rated for 9 A continuous and 15 A in bursts |
-| Hover time | about 6 minutes, 4 to 5 is more likely in use | Uses 80% of the battery |
+| Hover time | about 5.4 minutes, 4 to 5 is more likely in use | Uses 80% of the battery |
 
 Shop listings claim up to 45 g per motor. The measurement says 30 to 38 g, so the design uses 30 g. The same test measured a stronger brand, T-Power, at 44 to 56 g and 3.9 to 4.8 A each, but we found no shop that sells it.
-In simulation both controllers still pass every limit at 72 g with a thrust to weight of only 1.25, on the true state. So a weak battery or a heavy frame costs margin, not the project. For comparison, the Crazyflie has 1.7 with the numbers in `control/params.py`.
+In simulation both controllers still pass every limit at 78 g with a thrust to weight of only 1.25, on the true state. So a weak battery costs margin, not the project. For comparison, the Crazyflie has 1.7 with the numbers in `control/params.py`.
 
 ### Does it fly in simulation?
 Takeoff, push, 1 m side step, with noise, delay and uneven motors. Worst of three seeds and all the drones below.
@@ -29,13 +29,13 @@ The controllers only know the design values. The simulated drone was also flown 
 
 | | PID | LQR | Limit |
 |---|---|---|---|
-| Takeoff, settling to 2 cm | 2.7 s | 1.8 s | 4 s |
+| Takeoff, settling to 2 cm | 3.1 s | 2.0 s | 4 s |
 | Error after takeoff, RMS | 0.2 cm | 0.1 cm | 1 cm |
 | Side step, settling to 2 cm | 3.5 s | 2.5 s | 4 s |
-| Push, back within 5 cm | 0.8 s | 0.8 s | 3 s |
-| Most motor thrust used, on the drone with 20% less | 96% | 98% | 100% |
+| Push, back within 5 cm | 0.7 s | 0.8 s | 3 s |
+| Most motor thrust used, on the drone with 20% less | 97% | 99% | 100% |
 
-These are with the true state plus noise. On its own sensors through the EKF it is stable, passes every height limit and drifts up to 39 cm sideways in 16 s.
+These are with the true state plus noise. On its own sensors through the EKF it is stable, passes every height limit and drifts up to 40 cm sideways in 16 s.
 The sideways limits still fail there, for the same reason as before: see `DECISIONS.md`, "First flights on the EKF".
 
 ## Open designs we build on
@@ -85,7 +85,7 @@ Why it is like this:
 - **MOSFET heat:** at full thrust about 0.2 W from resistance and 0.1 to 0.2 W from switching at 25 kHz. The part is rated for 1.3 W on a board with enough copper.
 - **Plugging in the battery** makes the voltage overshoot to about 5 to 6 V for a moment (ESTIMATE). The 5 V chip survives 7 V.
 - **13 A** needs wide copper areas for battery and ground on both sides, not thin tracks.
-- **The IMU sits in the middle of the board,** under the ESP32 and about 2 mm from the centre of mass. Rotation then hardly shows up as false acceleration, so the EKF needs no correction for it.
+- **The IMU sits in the middle of the board,** under the ESP32 and about 3 mm from the centre of mass. Rotation then hardly shows up as false acceleration, so the EKF needs no correction for it.
 
 Motor directions seen from above: M1 and M3 counterclockwise, M2 and M4 clockwise. Motors with red and blue wires usually turn clockwise, black and white counterclockwise, according to Flix and xiao-s3-drone. Check it with a battery before gluing anything. Same as our simulator and Flix. **xiao-s3-drone uses the opposite**, so its firmware needs the yaw sign flipped.
 
@@ -127,19 +127,44 @@ Nothing on this board can be swapped by hand easily, so a mistake costs a whole 
 ## Assembly
 About 25 solder joints are left: 14 pins on the ESP32, 8 motor wires, and 2 to 4 for the battery plug.
 
-1. **Motor test, before ordering boards.** Clamp one motor with its propeller in a printed test ring on a kitchen scale. Clip it to a lab power supply at 3.5 V that can give 4 A. Read thrust and current. No soldering. Without a lab supply: solder a battery plug to two wires and read the voltage while it runs.
+1. **Motor test, before ordering boards.** Put one motor with its propeller in the printed test stand, on a kitchen scale. Close the cable tie, tape all three feet down, and set the scale to zero. The motor hangs upside down and blows up, so the reading rises by the thrust. If it falls, stop: the polarity or the propeller is wrong. Clip it to a lab power supply at 3.5 V that can give 4 A. Read thrust and current. No soldering. Without a lab supply: solder a battery plug to two wires and read the voltage while it runs.
 2. **Board arrives.** Look for damage, check VBAT to ground for a short. Cut two pieces of 7 from the pin strip and solder them to the ESP32 while they sit in a breadboard, which keeps them straight. Clip on its antenna. Plug it in, then USB only. Read the IMU and the flow sensor.
 3. **Battery plug:** 2 joints at the board, or 4 with wires in between. Thick metal, so use a hot iron. Never solder with a battery connected. Check + and - with a multimeter before the first battery goes in.
-4. **Frame:** press in the motors, screw on the board, solder the 8 motor wires. Plug in the flow sensor.
+4. **Frame:** press in the motors with their wires through the window at the foot, into the arm. Stick the flow sensor under the two shelves with foam tape. Screw on the board with a rubber ring under and over it, and solder the 8 motor wires. Plug in the flow sensor. Put the battery in with one rubber band, over the roof and back under the battery.
 5. **Propellers last,** after the direction, order and stop tests.
 
 ## Frame
-- One printed piece: 2 mm deck, four arms, four motor grips that also act as legs. Limit 18 g, target 13 g. The frame that xiao-s3-drone flies is the same size and weighs 22 g in TPU, so 13 g will take some care.
-- The grips must hold the motors very tightly. Print test rings of 8.4, 8.5 and 8.6 mm first.
+Files are in `hardware/frame/`. `tests/test_frame.py` checks `frame.stl` against the parts list. All three parts are drawn in Python, in `hardware/frame/frame.py`. A [3D view](https://claude.ai/artifact/VmB8Mj3uribpD61dnfpyC8) from 2026-12-30 shows the same shape, and only the owner can open it. It does not follow later changes.
+
+| Print | Plastic | Time | Settings in PrusaSlicer, for the MK3S |
+|---|---|---|---|
+| `fit_gauge.stl` | 4.5 g | 30 min | 0.20 mm QUALITY, PLA, nothing else |
+| `thrust_stand.stl` | 23 g | 2 h 50 | Same, with 3 perimeters, 40% infill and a **5 mm brim** |
+| `frame.stl` | 16.3 g | 2 h 20 | 0.20 mm QUALITY, PLA. Keep 2 perimeters, a third one hangs loose at the battery roof |
+
+All three lie flat as they are and need no supports. PrusaSlicer warns about long bridges on the frame. They are 19 mm, over the battery, with a wall at both ends.
+**Print the gauge and the stand first, and the frame only after the motors arrive.** Push a motor into all three rings of the gauge. The frame has 8.5 mm. If another ring holds better, set `BORE` in `sim/parts.py` to its number and rebuild. Tried with 8.4 and 8.6: both rebuild and pass the frame tests.
+
+Rebuild the print files, then run `tests/test_frame.py` in the normal environment:
+
+```powershell
+& $env:LOCALAPPDATA\venvs\cad\Scripts\python.exe hardware/frame/frame.py
+```
+
+The CAD environment needs Python 3.14. On a new computer:
+
+```powershell
+py -3.14 -m venv $env:LOCALAPPDATA\venvs\cad
+& $env:LOCALAPPDATA\venvs\cad\Scripts\python.exe -m pip install -r hardware/frame/requirements.txt
+```
+
+- One printed piece: hollow arms of thin 12 mm tall walls, four motor grips that also act as legs, and a closed tube in the middle for the battery. The tube is what keeps it from twisting. Limit 18 g. The frame that xiao-s3-drone flies is the same size and weighs 22 g in TPU.
+- **Strength, on the computer only:** landing on one foot from about 0.5 m, 50 N up and 15 N sideways, uses 60% of the strength of good PLA. That is a factor of 1.68 against a target of 1.5. A poor print has 0.88, so it would break, first at the top of an arm next to a board screw. Vibration, heat and repeated crashes were not looked at.
 - The ESP32 sits in the middle, 5 mm from the propeller circles. On its socket it reaches as high as the propellers, and the camera version higher, so nothing may move it sideways. A test checks this.
-- A small tongue in front holds the Wi-Fi antenna, away from the copper of the board. Tie its cable down, clear of the propellers.
-- At least 4 mm of air between the deck and the board, because the socket pins stick out about 2 mm underneath. Another 1 to 2 mm leaves room for rubber rings. xiao-s3-drone reports less drift with them, because motor vibration reaches the IMU less.
-- The battery goes crosswise under the deck, held by a rubber band, and slides to balance the drone. The flow sensor looks down behind it.
+- The Wi-Fi antenna sticks to the front wall, away from the copper of the board. Two holes there tie its cable down, clear of the propellers.
+- 4 mm of air between the arms and the board, because the socket pins stick out about 2 mm underneath. The posts are 1.4 mm shorter than that, for the rubber rings. xiao-s3-drone reports less drift with them, because motor vibration reaches the IMU less.
+- Four M3 x 10 screws cut their own thread in the posts. No nuts. Turn them in slowly.
+- The battery slides in crosswise, with 3 mm of space under it, and moves sideways to balance the drone. The flow sensor looks down behind it.
 - PLA is fine to start with. It softens near 60 C, so if hot motors loosen the grips, reprint in PETG.
 
 ## What the software must handle
@@ -153,7 +178,7 @@ About 25 solder joints are left: 14 pins on the ESP32, 8 motor wires, and 2 to 4
 1. **Motor quality.** Cheap motors vary. Measure one before ordering the board. Below 26 g at 3.5 V, change the motors.
 2. **Motor lag is unknown.** 50 to 110 ms flies in simulation. Measure it.
 3. **The circuit board we designed has a mistake and does not work.** It is a first version. A second batch costs about 95 to 185 CAD, which could break the 500 CAD budget. That is why there is a checklist above. Fallback: the xiao-s3-drone board fits the same holes, but needs a GY-521 module and hand soldering.
-4. **Weight creep.** Motors, frame and battery are 45 of the 66 g. At 72 g and with a nearly empty battery, thrust to weight is only 1.4. The simulated drone still flies at 1.25, but there is little to spare.
+4. **Weight.** The real frame and steel screws brought it from 66 to 71 g. On a nearly empty battery, thrust to weight is only 1.4. The simulated drone still flies at 1.25, but there is little to spare, so nothing more goes on it. Weigh every part as it arrives.
 
 ## Safety
 - Propellers off for every desk test except thrust, where the motor or drone is clamped down. Eye protection whenever they are on.

@@ -2,6 +2,27 @@
 
 Newest first. Add an entry when a choice would be annoying to rediscover.
 
+## 2026-12-30: The frame is now Python code (build123d)
+Owner's choice, after build123d worked well in the capstone. `hardware/frame/frame.py` draws the frame, the fit gauge and the test stand, and writes the print files. It replaces the design made in Claude's 3D Builds, which could not be rebuilt from this repo.
+**One number sets the motor hole:** `BORE` in `sim/parts.py`. The CAD, the simulator and the tests all read it. A test fails if the frame was not rebuilt after a change.
+**The shapes are the same.** Frame and stand differ from the old design by 0.000 mm3. The gauge differs only in the font of its raised numbers. PrusaSlicer gives the same plastic, and times within a minute.
+**A second Python environment,** because the geometry engine under build123d has no version for Python 3.15 yet. It runs on 3.14. The simulation does not need it.
+What we lose: the built-in strength test. The old result still holds while the shape stays the same. Test again before making any wall thinner. The landing test is saved in the [online design](https://claude.ai/artifact/VmB8Mj3uribpD61dnfpyC8). Running it needs Node, which is in `~/.cache/cad-node`.
+
+## 2026-12-30: The frame, and what it really weighs
+**16.3 g from the slicer, not 13.** A first open frame twisted when one foot landed first. Closing the battery bay into a tube fixed that and cost the weight. The old 1.5 g for the screws was also too low: four steel M3 x 10 are about 3.8 g.
+**The drone is now 71 g, not 66.** `OWN_DRONE` has the new mass and inertia, and every benchmark was run again. No limit was moved. All pass on the true state, and the same eight sideways failures remain on the EKF. Thrust to weight falls from between 1.5 and 2.0 to between 1.4 and 1.8.
+Path in wind: PID 1.6 cm, LQR 1.8 cm RMS, a little better than before, because the same wind moves a heavier drone less. The PID is ahead in all 40 flights, by 0.1 to 0.2 cm.
+If the motor test disappoints, the screws are the first place to save weight, then the frame.
+**The simulator shows the print file itself.** So the video, the drawing and the tests cannot drift away from what gets printed.
+**The motor hangs upside down in the test stand** and blows up. With the propeller blowing down onto the scale, the air would push on it and hide part of the thrust.
+**CAD tool:** first Claude's 3D Builds, replaced the same day by build123d, see above. Its strength test is the only one we have.
+Not checked: anything printed, the grip on a real motor, vibration, and every size of a bought part.
+
+## 2026-12-30: No weak options just for show
+Owner's choice. The PID without feedforward is gone from the benchmark, the plot, the tests and the README. We knew it was worse, so it proved nothing.
+From now on, a comparison only has options that could win. The aim is one good drone, not many plots.
+
 ## 2026-12-30: Keep the generic 8520 motors
 We found no motor of this size with a real datasheet. The best seller table, from Racerstar, gives resistance and stall current but no thrust. The only thrust measurements are from notblackmagic.com. With a 75 mm propeller at 3.5 V, a generic motor gives 30 g and a T-Power gives 44 g. No shop we found sells the T-Power.
 We stay with the generic set. It is in stock, comes with matching propellers, and the design already assumes the weaker motor. Our own motor test replaces the datasheet.

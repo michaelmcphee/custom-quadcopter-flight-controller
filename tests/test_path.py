@@ -5,14 +5,13 @@ The limits were fixed before the first PID run. The LQR gets them unchanged.
 import numpy as np
 import pytest
 
+from control.lqr import LQR
 from control.params import OWN_DRONE as P
-from control.path import CENTRE, HOLD, LAP, RAMP, SIZE, figure_eight, without_feedforward
+from control.path import CENTRE, HOLD, LAP, RAMP, SIZE, figure_eight
 from control.pid import CascadedPID, Reference, State
-from sim.path_benchmark import SEEDS, score_all, tracking_error
+from sim.path_benchmark import CONTROLLERS, SEEDS, score_all
 from sim.run import CASES, simulate
 from sim.wind import Wind, drag_force
-
-STILL_AIR = Wind(mean=(0, 0, 0), gust=(0, 0, 0))
 
 
 def test_path_derivatives_match_finite_differences():
@@ -56,7 +55,7 @@ def test_drag_pushes_with_the_wind_and_against_motion():
 
 def test_every_controller_sees_the_same_wind():
     a = simulate(CascadedPID(), figure_eight, 1, start=CENTRE, wind=Wind(), seed=2)
-    b = simulate(CascadedPID(), without_feedforward(figure_eight), 1, start=CENTRE, wind=Wind(), seed=2)
+    b = simulate(LQR(), figure_eight, 1, start=CENTRE, wind=Wind(), seed=2)
     assert np.array_equal(a["wind"], b["wind"]) and a["wind"].any()
 
 
@@ -69,19 +68,12 @@ def test_feedforward_is_exact_when_there_is_no_error():
     assert np.allclose(c.accel_ref, ref.accel)
 
 
-def test_feedforward_removes_most_of_the_lag():
-    with_ff = tracking_error(simulate(CascadedPID(), figure_eight, HOLD + RAMP + LAP, start=CENTRE, wind=STILL_AIR))
-    without = tracking_error(simulate(CascadedPID(), without_feedforward(figure_eight), HOLD + RAMP + LAP,
-                                      start=CENTRE, wind=STILL_AIR))
-    assert with_ff.rms < 0.2 * without.rms
-
-
 @pytest.fixture(scope="module")
 def scores():
-    return score_all(names=("PID", "LQR"))
+    return score_all()
 
 
-@pytest.mark.parametrize("name", ["PID", "LQR"])
+@pytest.mark.parametrize("name", CONTROLLERS)
 @pytest.mark.parametrize("case", CASES)
 def test_follows_the_path_in_wind(name, case, scores):
     """Noise, delay, uneven motors and wind. Worst of all seeds."""

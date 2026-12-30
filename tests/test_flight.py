@@ -60,8 +60,8 @@ def test_takeoff_push_and_side_step_with_imperfections(name, case, flights):
 
 @pytest.mark.parametrize("name", CONTROLLERS)
 def test_flies_with_little_thrust(name):
-    """72 g and 1.25 times the hover thrust: an overweight build on a tired, nearly empty battery."""
-    weak = replace(OWN_DRONE, mass=0.072, thrust_max=1.25 * 0.072 * GRAVITY / 4)
+    """78 g and 1.25 times the hover thrust: an overweight build on a tired, nearly empty battery."""
+    weak = replace(OWN_DRONE, mass=0.078, thrust_max=1.25 * 0.078 * GRAVITY / 4)
     result = measure(simulate(CONTROLLERS[name](), side_step_at_10_s, 16, weak, (PUSH,), Imperfections()))
     assert not {k: result[k] for k, limit in LIMITS.items() if not result[k] < limit}
 

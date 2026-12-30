@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from sim.parts import CAMERA_TOP, CORNERS, HOLES, LEG, PARTS, PROP, M, mass_properties
+from sim.parts import CAMERA_TOP, CORNERS, GRIP, GRIP_TOP, HOLES, PARTS, PROP, M, mass_properties, read_stl
 
 OUT = Path(__file__).parents[1] / "out"
 # [NBM] in control/params.py, read off the graph by eye. Volts, grams, watts for one motor.
@@ -78,6 +78,7 @@ def draw_layout(path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.collections import PolyCollection
     from matplotlib.patches import Circle, Rectangle
 
     ink, muted, frame = "#0b0b0b", "#52514e", "#c9c8c2"
@@ -93,14 +94,15 @@ def draw_layout(path):
         if label:
             ax.text(u, v, label, ha="center", va="center", color=color, fontsize=10, zorder=8)
 
-    # Top view: right of the drone is right on the page, front is up.
-    for x, y in CORNERS:
-        top.plot([0, -y], [0, x], color=frame, lw=16, solid_capstyle="round", zorder=0)
+    # Top view: right of the drone is right on the page, front is up. The frame is the real print file.
+    mesh = read_stl()
+    for ax, flat in ((top, mesh[..., [1, 0]] * (-1, 1)), (side, mesh[..., [0, 2]])):
+        ax.add_collection(PolyCollection(flat, fc=frame, ec=frame, lw=0.3, zorder=0))
     flip = (1, 0)
     box(top, "battery", flip, ls="--", zorder=1)
     box(top, "flow sensor", flip, ls="--", zorder=1)
     box(top, "circuit board", flip, zorder=2, alpha=0.85)
-    box(top, "Wi-Fi antenna", flip, "Wi-Fi antenna", zorder=3)
+    box(top, "Wi-Fi antenna", flip, zorder=3, ec=colors["Wi-Fi antenna"], lw=3)
     box(top, "ESP32", flip, zorder=4)
     top.text(0, 6, "ESP32", ha="center", va="center", color="white", fontsize=10, zorder=8)
     box(top, "IMU", flip, ls="--", zorder=5)
@@ -113,17 +115,17 @@ def draw_layout(path):
     for name, (x, y) in zip(names, CORNERS):
         u = -y
         top.add_patch(Circle((u, x), PROP / 2, fc="none", ec=muted, lw=1.2, ls=":", zorder=6))
-        top.add_patch(Circle((u, x), 5.8, fc=frame, ec=ink, zorder=6))
+        top.add_patch(Circle((u, x), GRIP, fc=frame, ec=ink, zorder=6))
         top.add_patch(Circle((u, x), 4.25, fc="#898781", ec=ink, zorder=6))
         top.text(u * 1.12, x + 20 * np.sign(x), name, ha="center", va="center", fontsize=10, color=ink, zorder=7)
         # Motor switch and diode, between the hole and the middle
         top.add_patch(Rectangle((np.sign(u) * 18.5 - 6, np.sign(x) * 14.2 - 3), 12, 6, fc="#e6b8ab", ec=ink, zorder=4))
         top.text(np.sign(u) * 18.5, np.sign(x) * 14.2, "switch", ha="center", va="center", fontsize=8, zorder=5)
     for text, tip, place in (("battery", (-28, 6), (-62, 7)), ("flow and range\nsensor", (-6, -26), (-14, -52)),
-                             ("IMU, under\nthe ESP32", (0.5, -2), (15, -52))):
+                             ("IMU, under\nthe ESP32", (0.5, -2), (15, -52)), ("Wi-Fi antenna", (0, 31.5), (0, 42))):
         top.annotate(text, tip, place, fontsize=10, color=ink, ha="center", va="center", zorder=8,
                      bbox={"fc": "white", "ec": "none", "pad": 2}, arrowprops={"arrowstyle": "-", "color": ink})
-    top.annotate("", (0, 68), (0, 50), arrowprops={"arrowstyle": "-|>", "color": ink, "lw": 1.5})
+    top.annotate("", (0, 68), (0, 54), arrowprops={"arrowstyle": "-|>", "color": ink, "lw": 1.5})
     top.text(0, 70, "front (x)", ha="center", fontsize=10, color=ink)
     top.plot([-40, 40], [-84, -84], color=muted, lw=1)
     top.text(0, -82, "80 mm between motors, 155 mm across the propellers", ha="center", va="bottom", fontsize=10, color=muted)
@@ -131,10 +133,8 @@ def draw_layout(path):
 
     # Side view from the right: front is to the right.
     for x in (-M, M):
-        side.add_patch(Rectangle((x - 5.8, LEG), 11.6, 14 - LEG, fc=frame, ec=ink))  # grip and leg
-        side.add_patch(Rectangle((x - 4.25, 14), 8.5, 4, fc="#898781", ec=ink))
+        side.add_patch(Rectangle((x - 4.25, GRIP_TOP), 8.5, 18 - GRIP_TOP, fc="#898781", ec=ink))
         side.add_patch(Rectangle((x - PROP / 2, 20), PROP, 2, fc="#898781", ec=ink))
-    side.add_patch(Rectangle((-M, -2), 2 * M, 2, fc=frame, ec=ink))
     for part, label in (("battery", "battery"), ("flow sensor", "flow"), ("circuit board", None), ("ESP32", None), ("IMU", None)):
         box(side, part, (0, 2), label)
     _, (x, _, z), (sx, _, sz), _ = PARTS["ESP32"]

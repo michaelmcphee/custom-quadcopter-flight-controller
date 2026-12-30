@@ -8,14 +8,14 @@ I am building a palm-sized quadrotor and writing the controllers and estimators 
 
 ## Status
 
-Milestones 1 and 2 of 6 are done, both in simulation. The drone is designed, but nothing has been built or flown yet.
+Milestones 1 and 2 of 6 are done, both in simulation. The drone is designed and its frame is ready to print, but nothing has been built or flown yet.
 
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Hover in simulation with a cascaded PID | Done |
 | 2 | LQR against PID on the same path, noise and wind | Done |
 | 3 | EKF, flying from noisy sensors instead of true state | Flying in simulation, comparison not finished |
-| 4 | My own drone flies: circuit board, printed frame, measured motors | Designed, parts chosen |
+| 4 | My own drone flies: circuit board, printed frame, measured motors | Frame ready to print, parts chosen |
 | 5 | My own code flies it, compared with simulation | |
 | 6 | Follow a target and find it again after it is hidden | |
 
@@ -25,13 +25,13 @@ The next steps are in [docs/PLAN.md](docs/PLAN.md), and the reasons behind each 
 
 ![Top and side view of the drone, to scale](docs/img/layout.png)
 
-About 65 g and 155 mm across, with an ESP32-S3, four brushed motors, an IMU, and one small sensor that looks down for height and speed over the floor. I design the circuit board and the frame, and a factory solders the parts onto the board. The circuit builds on the open [xiao-s3-drone](https://github.com/AmeyaUpalanchi/xiao-s3-drone).
+About 71 g and 155 mm across, with an ESP32-S3, four brushed motors, an IMU, and one small sensor that looks down for height and speed over the floor. I design the circuit board and the [printed frame](hardware/frame/), and a factory solders the parts onto the board. The circuit builds on the open [xiao-s3-drone](https://github.com/AmeyaUpalanchi/xiao-s3-drone).
 
-On paper it has 1.5 to 2 times the thrust it needs to hover, depending on the battery. In simulation both controllers below fly it, also with 20% more mass or 50% more motor lag than planned. The full design is in [docs/DESIGN.md](docs/DESIGN.md) and the parts are in [docs/SHOPPING.md](docs/SHOPPING.md).
+On paper it has 1.4 to 1.8 times the thrust it needs to hover, depending on the battery. In simulation both controllers below fly it, also with 20% more mass or 50% more motor lag than planned. The full design is in [docs/DESIGN.md](docs/DESIGN.md) and the parts are in [docs/SHOPPING.md](docs/SHOPPING.md).
 
 ## How it works
 
-The simulated drone is the one I designed. It runs in MuJoCo with four separate motor thrusts, each with a limit and a lag. Physical constants are in [control/params.py](control/params.py), each with its source.
+The simulated drone is the one I designed, drawn from the same frame file that goes to the printer. It runs in MuJoCo with four separate motor thrusts, each with a limit and a lag. Physical constants are in [control/params.py](control/params.py), each with its source.
 
 Most of those numbers are estimates until I can measure the real drone. So every test also flies drones that are heavier, lighter, weaker or slower than planned, and the controllers are not told. The same code also flies a 29 g Bitcraze Crazyflie 2.1+, whose numbers are published.
 
@@ -69,18 +69,17 @@ Both controllers know the path's velocity and acceleration. Each number covers f
 
 | RMS error | PID | LQR |
 |---|---|---|
-| As designed | **1.7 cm** | 1.9 cm |
-| Mass +20% | **1.5 cm** | 1.7 cm |
-| Mass -20% | **2.2 cm** | 2.4 cm |
-| Motor lag +50% | **1.7 cm** | 1.9 cm |
-| Thrust limit -20% | **1.7 cm** | 1.9 cm |
-| Inertia +45% | **1.7 cm** | 1.9 cm |
+| As designed | **1.6 cm** | 1.8 cm |
+| Mass +20% | **1.4 cm** | 1.6 cm |
+| Mass -20% | **2.0 cm** | 2.2 cm |
+| Motor lag +50% | **1.6 cm** | 1.8 cm |
+| Thrust limit -20% | **1.6 cm** | 1.8 cm |
+| Inertia +45% | **1.6 cm** | 1.8 cm |
 
 ![Path from above and tracking error over time for each controller](docs/img/path.png)
 
 - **LQR did not beat a well-tuned PID.** The PID is ahead by about 0.2 cm on every drone and every seed.
 - **An early LQR win was a PID bug.** On the Crazyflie model with 20% extra mass, the PID first scored 2.9 cm and lost. Its tilt formula wrongly included the height integral, so the heavy drone tilted too little. With that fixed, it scores 1.4 cm.
-- **Feedforward matters far more than the choice of controller.** Without the path's velocity and acceleration, the same PID is off by 56 cm.
 - **The LQR is gentler on the motors.** Its commands change about half as much from one step to the next.
 
 ### Hover, steps and pushes
@@ -95,21 +94,21 @@ These runs include sensor noise, 4 ms of delay and uneven motors. The tests also
 
 | | PID | LQR | Limit |
 |---|---|---|---|
-| Takeoff to 1 m, settling to 2 cm | 2.7 s | 1.8 s | 4 s |
-| Takeoff, overshoot | 0.7% | 1.0% | 10% |
+| Takeoff to 1 m, settling to 2 cm | 3.1 s | 2.0 s | 4 s |
+| Takeoff, overshoot | 0.6% | 1.0% | 10% |
 | 1 m side step, settling to 2 cm | 3.5 s | 2.5 s | 4 s |
 | Error after settling, RMS | 0.4 cm | 0.3 cm | 1 cm |
-| 0.035 N s push, largest error | 13 cm | 14 cm | 35 cm |
-| 0.035 N s push, back within 5 cm | 0.8 s | 0.8 s | 3 s |
+| 0.035 N s push, largest error | 12 cm | 13 cm | 35 cm |
+| 0.035 N s push, back within 5 cm | 0.7 s | 0.8 s | 3 s |
 
 Known limits:
 
 - In these results the controllers get the true state plus white noise, not an estimate from sensors.
-- On its own simulated sensors, through the EKF, the drone is stable and holds its height. But nothing measures sideways position, so it drifts up to 39 cm in 16 s and misses four of the sideways limits.
+- On its own simulated sensors, through the EKF, the drone is stable and holds its height. But nothing measures sideways position, so it drifts up to 40 cm in 16 s and misses four of the sideways limits.
 - The noise, delay and wind levels are estimates. Mass and inertia are calculated from a parts list. Motor lag is the Crazyflie's, and rotor drag is scaled up from it.
-- A 0.27 N s push throws it 2.6 m (PID) or 2.8 m (LQR), and it needs 4 to 5 s to recover.
+- A 0.27 N s push throws it 2.2 m (PID) or 2.4 m (LQR), and it needs 4 to 5 s to recover.
 - The PID flies with 16 ms of delay and not with 18. The LQR flies with 24 ms and not with 26.
-- The figure eight is gentle: 11 degrees of tilt and 59% of motor thrust. It does not test the limits.
+- The figure eight is gentle: 11 degrees of tilt and 64% of motor thrust. It does not test the limits.
 
 ## Run it
 
@@ -133,7 +132,8 @@ The last six print tables and save plots and videos in `out/`.
 
 - `control/` controllers, mixer, path and parameters, with no simulator code so it can be ported to C
 - `sim/` drone model, parts list, sensors, wind, simulation runner, benchmarks and demos
-- `tests/` checks on signs, stability margins and flight performance
+- `hardware/frame/` the frame and the motor test parts, drawn in Python with build123d, and their print files
+- `tests/` checks on signs, stability margins, flight performance and the print file
 - `docs/` plan, drone design, shopping list and decisions
 
 `BUILDLOG.md`, and the Word, PDF and diagram files in `docs/` are from the first version of this project, a custom STM32 flight controller board. That design was dropped in December 2026. The current drone is a new and much smaller one.

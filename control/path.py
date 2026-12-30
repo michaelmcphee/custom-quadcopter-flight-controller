@@ -28,8 +28,3 @@ def figure_eight(t: float) -> Reference:
     angle = CYCLES * phase
     slope, curve = SIZE * CYCLES * np.cos(angle), -SIZE * CYCLES**2 * np.sin(angle)
     return Reference(CENTRE + SIZE * np.sin(angle), vel=slope * rate, accel=curve * rate**2 + slope * rate_dot)
-
-
-def without_feedforward(path):
-    """The same path with position only, which is the simplest baseline."""
-    return lambda t: Reference(path(t).pos, path(t).yaw)

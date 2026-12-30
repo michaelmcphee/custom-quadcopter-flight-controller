@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from control.lqr import LQR
-from control.path import CENTRE, HOLD, LAP, RAMP, figure_eight, without_feedforward
+from control.path import CENTRE, HOLD, LAP, RAMP, figure_eight
 from control.pid import CascadedPID
 from sim.run import CASES, Imperfections, simulate
 from sim.wind import Wind
@@ -21,13 +21,8 @@ OUT = Path(__file__).parents[1] / "out"
 DURATION = HOLD + RAMP + 2 * LAP
 SEEDS = range(5)
 WORKERS = 6
-# name: (controller, reference)
-CONTROLLERS = {
-    "PID, no feedforward": (CascadedPID, without_feedforward(figure_eight)),
-    "PID": (CascadedPID, figure_eight),
-    "LQR": (LQR, figure_eight),
-}
-COLORS = {"PID, no feedforward": "#f47230", "PID": "#257de0", "LQR": "#00b894"}  # colour stays with the controller
+CONTROLLERS = {"PID": CascadedPID, "LQR": LQR}
+COLORS = {"PID": "#257de0", "LQR": "#00b894"}  # colour stays with the controller
 
 
 @dataclass(frozen=True)
@@ -43,8 +38,7 @@ def tracking_error(log) -> Tracking:
 
 
 def fly(name: str, case: str, seed: int):
-    controller, reference = CONTROLLERS[name]
-    return simulate(controller(), reference, DURATION, CASES[case], imperfections=Imperfections(), seed=seed,
+    return simulate(CONTROLLERS[name](), figure_eight, DURATION, CASES[case], imperfections=Imperfections(), seed=seed,
                     start=CENTRE, wind=Wind())
 
 
@@ -84,9 +78,8 @@ def plot(logs, path):
         moving = log["t"] >= HOLD
         lap = moving & (log["t"] >= HOLD + RAMP + LAP)  # last lap only, or the lines pile up
         top.plot(*log["pos"][lap, :2].T, color=COLORS[name], lw=2, label=name)
-        if name != "PID, no feedforward":  # tens of cm, it would flatten the other two
-            distance = 100 * np.linalg.norm(log["pos"] - log["ref"], axis=1)
-            err.plot(log["t"][moving] - HOLD, distance[moving], color=COLORS[name], lw=2, label=name)
+        distance = 100 * np.linalg.norm(log["pos"] - log["ref"], axis=1)
+        err.plot(log["t"][moving] - HOLD, distance[moving], color=COLORS[name], lw=2)
     top.plot(*log["ref"][lap, :2].T, color=ink, lw=1.2, ls="--", label="target path")
     top.set_aspect("equal")
     top.margins(0.05)
@@ -94,11 +87,10 @@ def plot(logs, path):
     top.set_xlabel("x, forward (m)")
     top.set_ylabel("y, left (m)")
     top.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.05), ncols=len(logs) + 1)
-    err.set_title("Distance from the target point (cm), controllers with feedforward", loc="left", fontsize=10)
+    err.set_title("Distance from the target point (cm)", loc="left", fontsize=10)
     err.set_xlabel("time since the path started (s)")
     err.set_ylim(0)
     err.set_xlim(0, DURATION - HOLD)
-    err.legend(frameon=False, loc="upper right", bbox_to_anchor=(1, 1.15), ncols=2)
     for ax in (top, err):
         ax.grid(color="#eeeeee", lw=0.8)
         ax.set_axisbelow(True)

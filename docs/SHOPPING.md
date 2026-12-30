@@ -1,6 +1,6 @@
 # Shopping list
 
-Prices in CAD, checked on 2026-12-29 and 30. The first three carts were checked against this list before ordering. The total is about **355 to 470 CAD** with tax, shipping and spares. The first three orders come to 228.49.
+Prices in CAD, checked on 2026-12-29 and 30. The first three carts were checked against this list on 2026-12-30, and **nothing is confirmed as ordered yet**. The total is about **355 to 470 CAD** with tax, shipping and spares. The first three orders come to 228.49.
 
 | Order | When | Parts | Shipping | With 13% HST |
 |---|---|---|---|---|
@@ -10,6 +10,25 @@ Prices in CAD, checked on 2026-12-29 and 30. The first three carts were checked 
 | 4. Spare motor set | after the motor test | 20 to 34 | not checked | about 23 to 38 |
 | 5. JLCPCB, boards with all parts soldered on | after the motor test | | | 95 to 185, ESTIMATE |
 | 6. Screws and wire, if you have none | any time | | | 10 to 20, ESTIMATE |
+
+## Final check before paying
+For orders 1 to 3. Claude cannot see the carts, live stock or prices, so the owner sends a screenshot of each.
+
+**Can have changed since 2026-12-30:** the Amazon motor set had one left and must say "8520+75mm prop". Rotor Village is closed until January 1. The ESP32 must be 113991114, the S3.
+
+**Sizes the printed frame relies on.** All from listings, none measured. If a part is swapped for another one, compare these first, then change `sim/parts.py` and rebuild the frame.
+
+| Part | Size we assume | Room in the frame |
+|---|---|---|
+| Motor | 8.5 mm across, 20 mm long | 8.5 mm hole. The fit gauge tries 8.4, 8.5 and 8.6 |
+| Battery | 58 x 18 x 6.2 mm | 19 mm wide and 9.2 mm high, open at both ends |
+| Flow sensor | 21.6 x 16 x 6.5 mm | 0.3 mm on each side |
+
+**Still open:**
+- The small parts under "You also need" have no shop or part number yet: screws, O-rings, foam tape, cable tie and silicone wire. See if DigiKey has them before paying for order 3, because a second DigiKey order costs another 15.00 in shipping. RidgidWare is the other option. Neither was checked.
+- Does the owner have, or can they borrow, the tools in that list? The lab power supply matters most. Without it, the motor test needs a battery plug soldered to wires.
+
+What was checked, and what could not be, is in [DECISIONS.md](DECISIONS.md), "Design check before ordering the parts".
 
 ## 1. Rotor Village
 Shipping is a real quote to Waterloo by Canada Post. The shop is closed until January 1. It estimates arrival by January 11.
@@ -61,4 +80,6 @@ No local store that I found lists these motors or the flow sensor.
 ## You also need
 - **To borrow:** a lab power supply (3.5 V, 4 A) with clips for the motor test, and a soldering iron with solder for about 25 joints.
 - Multimeter, kitchen scale that reads 0.1 g, USB-C cable, USB-C power adapter (30 W charges fastest), safety glasses.
-- M3 screws, 4 pieces, about 10 mm, with nuts. About 30 cm of 20 or 22 AWG silicone wire.
+- For the frame: 4 M3 x 10 screws with a round head, no nuts. 8 small O-rings, 3 mm inside and 1.5 mm thick. Double-sided foam tape and a rubber band.
+- For the motor test: a cable tie 2.5 mm wide, and strong tape.
+- About 30 cm of 20 or 22 AWG silicone wire.

@@ -63,8 +63,7 @@ def film(name):
         frames.append(np.asarray(frame))
         times.append(t)
 
-    controller, reference = CONTROLLERS[name]
-    log = simulate(controller(), reference, DURATION, CASES["nominal drone"], imperfections=Imperfections(),
+    log = simulate(CONTROLLERS[name](), figure_eight, DURATION, CASES["nominal drone"], imperfections=Imperfections(),
                    seed=0, start=CENTRE, wind=Wind(), on_step=on_step)
     for r in renderers:
         r.close()

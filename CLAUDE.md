@@ -14,12 +14,13 @@ The first version of this project (June 2026) was a custom STM32 flight controll
 - Keep the Python environment OUTSIDE OneDrive, at `%LOCALAPPDATA%\venvs\drone`. Never create a venv in the repo.
 - Large outputs (videos, logs, datasets, trained models) go in `out/`, which git ignores.
 - Create the environment: `py -m venv %LOCALAPPDATA%\venvs\drone`, then install `requirements.txt` with that environment's `python.exe`.
+- Printed parts: `hardware/frame/frame.py` needs its own environment at `%LOCALAPPDATA%\venvs\cad`, on Python 3.14, see `docs/DESIGN.md`, Frame. Sizes come from `sim/parts.py`. After changing one, run `frame.py`, then the tests.
 - Check everything: run `python -m pytest -q` with that same `python.exe`. Faster, about 1 minute: `test_flight.py`, `test_path.py`, `test_ekf.py`, `test_estimated_flight.py` and the rest as five runs at the same time.
 
 ## Layout
 - `sim/` simulation, `sim/models/` drone models (third party, do not edit)
 - `control/` controllers and estimators, no simulator imports allowed here
-- `hardware/board/` and `hardware/frame/` our own board and frame files, once they exist
+- `hardware/frame/` our own frame and motor test parts, `hardware/board/` our own board, once it exists
 - `tests/` pytest, `docs/` plan, design, shopping list and decisions, `out/` generated files
 
 ## Known traps

@@ -5,6 +5,7 @@ import pytest
 
 from control.params import OWN_DRONE as P
 from control.params import GRAVITY
+from sim.parts import GRIP, M
 from sim.plant import REST_HEIGHT, build_model
 
 
@@ -26,10 +27,15 @@ def test_parameters_reach_the_model():
 def test_drone_stands_on_its_legs():
     """The lowest visible part touches the floor at REST_HEIGHT, and the drone stays there."""
     model, data = fresh(0.0)
-    shape = [g for g in map(model.geom, range(model.ngeom)) if g.group[0] == 2]
-    half = [g.size[1] if g.type[0] == mujoco.mjtGeom.mjGEOM_CYLINDER else g.size[2] for g in shape]
-    lowest = min(g.pos[2] - h for g, h in zip(shape, half))
-    assert REST_HEIGHT + lowest == pytest.approx(0, abs=1e-4)
+    lowest = []
+    for g in (g for g in map(model.geom, range(model.ngeom)) if g.group[0] == 2):
+        if g.type[0] == mujoco.mjtGeom.mjGEOM_MESH:  # the frame. MuJoCo moves and turns its corners, so turn them back
+            corners = model.mesh_vert @ data.geom_xmat[g.id].reshape(3, 3).T + data.geom_xpos[g.id] - data.qpos[:3]
+            lowest.append(corners[:, 2].min())
+            assert np.allclose(np.abs(corners[:, :2]).max(0), (M + GRIP) / 1000, atol=1e-4)
+        else:
+            lowest.append(g.pos[2] - (g.size[1] if g.type[0] == mujoco.mjtGeom.mjGEOM_CYLINDER else g.size[2]))
+    assert REST_HEIGHT + min(lowest) == pytest.approx(0, abs=1e-4)
     data.qpos[2] = REST_HEIGHT
     while data.time < 1.0:
         mujoco.mj_step(model, data)

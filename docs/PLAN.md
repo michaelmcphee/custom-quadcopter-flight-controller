@@ -26,13 +26,14 @@ Order matters: measure one motor and finish the checklist before paying for boar
 
 While waiting for parts
 - [x] Design, parts list and a check against manuals and datasheets (`DESIGN.md`, `SHOPPING.md`, `python -m sim.design_check`)
-- [ ] Owner orders from [SHOPPING.md](SHOPPING.md): Rotor Village, Amazon and DigiKey. The carts were checked on 2026-12-30, 228.49 CAD in total. Tick this when the owner says all three are placed
-- [ ] Frame model, ready to print. Print the motor test rings and one frame
+- [ ] **Next:** the final check in [SHOPPING.md](SHOPPING.md), then the owner orders from Rotor Village, Amazon and DigiKey. The carts were checked once on 2026-12-30, 228.49 CAD in total. Tick this when the owner says all three are placed
+- [x] Frame, motor fit gauge and motor test stand, ready to print and checked against the parts list (`hardware/frame/frame.py`, `tests/test_frame.py`). Settings are in `DESIGN.md`, Frame
+- [ ] Print the fit gauge and the test stand. Print the frame once a motor has been tried in the gauge, and set `BORE` first if another ring holds better
 - [ ] Circuit in KiCad from the tables in `DESIGN.md`, every part with its JLCPCB number and in stock. KiCad is not installed yet, so ask first
 - [ ] Board layout, all parts on one side. Files for the board, parts list and part positions. Not ordered yet
 
 Before paying for boards
-- [ ] One motor with propeller in a printed ring, clamped on a kitchen scale, on a lab supply at 3.5 V and 4.2 V: thrust and current. **Go on only above 26 g at 3.5 V**
+- [ ] One motor with propeller in the printed test stand, taped down on a kitchen scale, on a lab supply at 3.5 V and 4.2 V: thrust and current. **Go on only above 26 g at 3.5 V**
 - [ ] The checklist "Check before ordering" in `DESIGN.md`, all seven points
 - [ ] Owner orders two assembled boards from JLCPCB
 
@@ -81,7 +82,7 @@ All of it now flies our own drone, `OWN_DRONE` with `OWN_SENSORS`.
 - [x] LQR added to the path benchmark, with table and plot. Report it even if the PID wins.
 - [x] Side-by-side video in `out/`, best one copied to `docs/img/`, and `README.md` updated
 
-Result, five seeds, our own drone as designed: PID 1.7 cm RMS and LQR 1.9 cm. The PID is ahead on every drone and seed. On the Crazyflie model it was 1.6 and 1.8 cm.
+Result, five seeds, our own drone with its real frame: PID 1.6 cm RMS and LQR 1.8 cm. The PID is ahead on every drone and seed. On the Crazyflie model it was 1.6 and 1.8 cm.
 
 ## Later milestones
 Write the task list for a milestone only when it starts.

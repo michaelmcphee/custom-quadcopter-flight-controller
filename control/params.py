@@ -72,8 +72,8 @@ CRAZYFLIE = QuadParams(
 )
 
 OWN_DRONE = QuadParams(
-    mass=0.065,  # ESTIMATE: sum of the parts in sim/parts.py
-    inertia=(55e-6, 53e-6, 100e-6),  # ESTIMATE: the same parts at their planned places
+    mass=0.071,  # ESTIMATE: sum of the parts in sim/parts.py
+    inertia=(61e-6, 60e-6, 111e-6),  # ESTIMATE: the same parts at their planned places
     arm=0.0566,  # our choice: motors on an 80 mm square
     thrust_max=0.29,  # [NBM] 30 g at 3.5 V, a battery that is nearly empty. 38.5 g at 4.2 V.
     torque_per_thrust=0.0112,  # ESTIMATE: Crazyflie value scaled by propeller diameter, 75 / 47 mm
