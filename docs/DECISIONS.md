@@ -5,7 +5,8 @@ Newest first. Add an entry when a choice would be annoying to rediscover.
 ## 2026-12-30: Keep the generic 8520 motors
 We found no motor of this size with a real datasheet. The best seller table, from Racerstar, gives resistance and stall current but no thrust. The only thrust measurements are from notblackmagic.com. With a 75 mm propeller at 3.5 V, a generic motor gives 30 g and a T-Power gives 44 g. No shop we found sells the T-Power.
 We stay with the generic set. It is in stock, comes with matching propellers, and the design already assumes the weaker motor. Our own motor test replaces the datasheet.
-If the test shows that they are too weak, Racerstar is next. Strong motors have a price: four T-Power motors would draw 16 to 19 A at full throttle, and the battery plug allows 15 A in bursts.
+If the test shows that they are too weak, look for stronger motors before saving weight. Motors like the T-Power would raise thrust to weight by about 35%, to between 2.1 and 2.7. Taking off 5 g adds only 8%.
+Stronger ones are hard to buy. Racerstar's red version was sold out on 2026-12-30, and the page of the black one shows no stock. They also draw more: about 16 A for four T-Power motors at full throttle on a full battery, and the battery plug allows 15 A in bursts.
 Brushless motors often come with thrust tables, but each one needs a speed controller. That is a different and more expensive board.
 
 ## 2026-12-30: Design check before ordering the parts

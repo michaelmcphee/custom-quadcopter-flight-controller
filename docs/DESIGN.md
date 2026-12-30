@@ -21,7 +21,7 @@ What to buy is in [SHOPPING.md](SHOPPING.md).
 | Hover time | about 6 minutes, 4 to 5 is more likely in use | Uses 80% of the battery |
 
 Shop listings claim up to 45 g per motor. The measurement says 30 to 38 g, so the design uses 30 g. The same test measured a stronger brand, T-Power, at 44 to 56 g and 3.9 to 4.8 A each, but we found no shop that sells it.
-In simulation both controllers still pass every limit at 72 g with a thrust to weight of only 1.25, on the true state. So a weak battery or a heavy frame costs margin, not the project.
+In simulation both controllers still pass every limit at 72 g with a thrust to weight of only 1.25, on the true state. So a weak battery or a heavy frame costs margin, not the project. For comparison, the Crazyflie has 1.7 with the numbers in `control/params.py`.
 
 ### Does it fly in simulation?
 Takeoff, push, 1 m side step, with noise, delay and uneven motors. Worst of three seeds and all the drones below.
@@ -152,8 +152,8 @@ About 25 solder joints are left: 14 pins on the ESP32, 8 motor wires, and 2 to 4
 ## Risks, most serious first
 1. **Motor quality.** Cheap motors vary. Measure one before ordering the board. Below 26 g at 3.5 V, change the motors.
 2. **Motor lag is unknown.** 50 to 110 ms flies in simulation. Measure it.
-3. **Own board fails.** A second batch costs about 95 to 185 CAD, which could break the 500 CAD budget. That is why there is a checklist above. Fallback: the xiao-s3-drone board fits the same holes, but needs a GY-521 module and hand soldering.
-4. **Weight creep.** At 72 g and with a nearly empty battery, thrust to weight is only 1.4. The simulated drone still flies at 1.25, but there is little to spare.
+3. **The circuit board we designed has a mistake and does not work.** It is a first version. A second batch costs about 95 to 185 CAD, which could break the 500 CAD budget. That is why there is a checklist above. Fallback: the xiao-s3-drone board fits the same holes, but needs a GY-521 module and hand soldering.
+4. **Weight creep.** Motors, frame and battery are 45 of the 66 g. At 72 g and with a nearly empty battery, thrust to weight is only 1.4. The simulated drone still flies at 1.25, but there is little to spare.
 
 ## Safety
 - Propellers off for every desk test except thrust, where the motor or drone is clamped down. Eye protection whenever they are on.

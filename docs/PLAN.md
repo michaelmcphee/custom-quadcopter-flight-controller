@@ -19,7 +19,7 @@ Each milestone ends with something worth showing, so stopping after any of them 
 ## Limits on money and time
 - Total 500 CAD. Everything for the first drone is about 355 to 470. The boards are the open part, and we see their real price before paying. There is no room for a second batch, and the camera (about 30 to 50) only fits if the boards are not at the top of their range.
 - The owner places every order.
-- If the first board fails, stop and choose together: fix it by hand, pay for a second batch (95 to 185), or order the open xiao-s3-drone board, which fits the same frame.
+- If our first circuit board does not work, stop and choose together: fix it by hand, pay for a second batch (95 to 185), or order the open xiao-s3-drone board, which fits the same frame.
 
 ## Milestone 4 tasks
 Order matters: measure one motor and finish the checklist before paying for boards.
