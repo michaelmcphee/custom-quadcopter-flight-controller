@@ -2,6 +2,13 @@
 
 Newest first. Add an entry when a choice would be annoying to rediscover.
 
+## 2026-12-29: Sensors for milestone 3
+IMU, downward range sensor and optical flow, as on a Crazyflie 2.1+ with the Flow deck v2. This is the default purchase, so nothing in the estimator depends on hardware we would not have.
+Nothing measures x, y or yaw directly. The EKF can hold velocity, height and tilt, but x, y and yaw will drift slowly. That is a limit of the sensors, not a bug. Removing it needs a position system (Lighthouse or motion capture).
+Flow and range noise, rates and geometry come from the Bitcraze firmware. IMU noise is mostly vibration and is an ESTIMATE. The accelerometer offset is 20 mg from Bosch, about 1 degree of false tilt.
+With the IMU alone, the position error is 8 to 29 m after 10 s over five seeds. That is the baseline.
+One flow reading gives speed to about 0.4 m/s at 1 m height, so the filter must average many of them.
+
 ## 2026-12-27: LQR against PID on the windy path
 The PID wins by about 0.2 cm RMS on every drone and seed: 1.6 against 1.8 cm on the nominal drone.
 The PID first lost with mass +20%, 2.9 against 1.6 cm. That was a PID bug, not an LQR strength. Its tilt was divided by `g + vertical acceleration command`, which includes the height integral. With a wrong mass the integral is large, so the tilt was wrong by about the same 20 percent.

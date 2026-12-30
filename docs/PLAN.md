@@ -36,5 +36,13 @@ Default choice is a Crazyflie 2.1+ (see `DECISIONS.md`). Recheck price and stock
 
 Result, five seeds: PID 1.6 cm RMS and LQR 1.8 cm on the nominal drone. The PID is ahead on every drone and seed.
 
+## Milestone 3 tasks
+- [x] Sensor models with sourced noise and bias: IMU, downward range, optical flow. IMU-only baseline (`python -m sim.sensor_demo`)
+- [ ] EKF in `control/ekf.py`: write down states and limits first, then predict and update steps, Jacobians checked against finite differences
+- [ ] EKF listens to a recorded flight: errors in height, velocity and tilt against limits, and a check that its own uncertainty is honest
+- [ ] EKF in the loop: PID and LQR hover, take a push and take off from the floor on estimated state
+- [ ] EKF in the path benchmark: table against true state, with sideways drift and yaw drift reported separately
+- [ ] Video or plot copied to `docs/img/`, and `README.md` updated
+
 ## Later milestones
 Write the task list for a milestone only when it starts.
