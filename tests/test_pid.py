@@ -1,7 +1,7 @@
 """Cascaded PID: signs and linear margins. Limits were fixed before tuning. Flights are in test_flight.py."""
 import numpy as np
 
-from control.params import CRAZYFLIE as P
+from control.params import OWN_DRONE as P
 from control.params import GRAVITY
 from control.pid import CascadedPID, Gains, Reference, State
 

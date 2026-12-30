@@ -5,7 +5,7 @@ The limits were fixed before the first PID run. The LQR gets them unchanged.
 import numpy as np
 import pytest
 
-from control.params import CRAZYFLIE as P
+from control.params import OWN_DRONE as P
 from control.path import CENTRE, HOLD, LAP, RAMP, SIZE, figure_eight, without_feedforward
 from control.pid import CascadedPID, Reference, State
 from sim.path_benchmark import SEEDS, score_all, tracking_error

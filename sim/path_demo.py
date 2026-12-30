@@ -56,7 +56,7 @@ def film(name):
         add_marker(wide.scene, mujoco.mjtGeom.mjGEOM_SPHERE, (0.02, 0, 0), target, TARGET)
 
         # The camera follows the target and not the drone, so the tracking error is what you see move.
-        close.update_scene(data, camera(target, 0.3, 90, -89))
+        close.update_scene(data, camera(target, 0.45, 90, -89))
         add_marker(close.scene, mujoco.mjtGeom.mjGEOM_SPHERE, (0.006, 0, 0), target + [0, 0, 0.05], TARGET)
         frame = Image.fromarray(wide.render())
         frame.paste(Image.fromarray(close.render()), (PANE[0] - INSET - 12, 12))

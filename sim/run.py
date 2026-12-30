@@ -4,9 +4,10 @@ from dataclasses import dataclass, replace
 import mujoco
 import numpy as np
 
-from control.params import CRAZYFLIE, QuadParams
+from control.params import OWN_DRONE, OWN_SENSORS, QuadParams, SensorParams
 from control.pid import RATE_HZ, Reference, State
 from sim.plant import REST_HEIGHT, build_model
+from sim.sensors import Sensors, rough_start
 from sim.wind import Wind, drag_force
 
 
@@ -26,7 +27,8 @@ class Push:
 class Imperfections:
     """Everything here is an ESTIMATE, not a measurement. White noise, standard deviations.
 
-    Milestone 3 replaces this with real sensor models.
+    The four noise values stand in for an estimator. With a real one in the loop they are not used,
+    but the delay and the uneven motors still are.
     """
     pos: float = 0.005  # m
     vel: float = 0.02  # m/s
@@ -36,22 +38,29 @@ class Imperfections:
     motor_gain: tuple[float, ...] = (0.95, 1.05, 1.0, 1.0)  # thrust error per motor
 
 
-# Drones that differ from the one the controllers were designed for.
+# What the real drone may turn out to be. The controllers are designed for OWN_DRONE and are not told.
 CASES = {
-    "nominal drone": CRAZYFLIE,
-    "mass +20%": replace(CRAZYFLIE, mass=1.2 * CRAZYFLIE.mass),
-    "mass -20%": replace(CRAZYFLIE, mass=0.8 * CRAZYFLIE.mass),
-    "motor lag +20%": replace(CRAZYFLIE, motor_tau=1.2 * CRAZYFLIE.motor_tau),
-    "inertia +45%": replace(CRAZYFLIE, inertia=tuple(1.45 * np.array(CRAZYFLIE.inertia))),  # Menagerie's value
+    "nominal drone": OWN_DRONE,
+    "mass +20%": replace(OWN_DRONE, mass=1.2 * OWN_DRONE.mass),
+    "mass -20%": replace(OWN_DRONE, mass=0.8 * OWN_DRONE.mass),
+    "motor lag +50%": replace(OWN_DRONE, motor_tau=1.5 * OWN_DRONE.motor_tau),
+    "motor lag -30%": replace(OWN_DRONE, motor_tau=0.7 * OWN_DRONE.motor_tau),
+    "thrust limit -20%": replace(OWN_DRONE, thrust_max=0.8 * OWN_DRONE.thrust_max),
+    "inertia +45%": replace(OWN_DRONE, inertia=tuple(1.45 * np.array(OWN_DRONE.inertia))),
+    "inertia -30%": replace(OWN_DRONE, inertia=tuple(0.7 * np.array(OWN_DRONE.inertia))),
 }
 
 
-def simulate(controller, reference, duration, plant: QuadParams = CRAZYFLIE, pushes: tuple[Push, ...] = (),
+def simulate(controller, reference, duration, plant: QuadParams = OWN_DRONE, pushes: tuple[Push, ...] = (),
              imperfections: Imperfections | None = None, seed=0, start=(0, 0, REST_HEIGHT), on_step=None,
-             wind: Wind | None = None):
+             wind: Wind | None = None, estimator=None, sensors: SensorParams = OWN_SENSORS):
     """`reference` maps time to Reference. `on_step(model, data, t)` runs once per controller step.
 
     Rotor drag is only modelled when `wind` is given. For drag in still air, pass zero mean and gust.
+
+    With an `estimator`, such as control.ekf.EKF, the controller never sees the true state. The estimator gets
+    a slightly wrong start and then only simulated sensor readings, and the controller gets its output.
+    The log then also has est_pos, est_vel, est_quat and est_omega.
     """
     model = build_model(plant)
     data = mujoco.MjData(model)
@@ -66,6 +75,8 @@ def simulate(controller, reference, duration, plant: QuadParams = CRAZYFLIE, pus
     queue = [data.ctrl.copy()] * (imp.delay_steps if imp else 0)
     body = model.body("quad").id
     log = {k: [] for k in ("t", "pos", "vel", "quat", "omega", "motors", "ref", "push", "wind")}
+    estimates = {k: [] for k in ("pos", "vel", "quat", "omega")} if estimator else {}
+    suite = Sensors(sensors, seed) if estimator else None
     steps = round(duration * RATE_HZ)
     air = wind.series(steps, 1 / RATE_HZ, seed) if wind else np.zeros((steps, 3))
 
@@ -79,7 +90,13 @@ def simulate(controller, reference, duration, plant: QuadParams = CRAZYFLIE, pus
             log[key].append(value)
         if on_step:
             on_step(model, data, t)
-        if imp:
+        if estimator:
+            if k == 0:
+                estimator.start(rough_start(s, seed))
+            s = estimator.update(suite.read(data))
+            for key in estimates:
+                estimates[key].append(getattr(s, key).copy())
+        elif imp:
             s = State(s.pos + rng.normal(0, imp.pos, 3), s.vel + rng.normal(0, imp.vel, 3),
                       s.quat.copy(), s.omega + rng.normal(0, imp.omega, 3))
             mujoco.mju_quatIntegrate(s.quat, rng.normal(0, imp.angle, 3), 1.0)
@@ -89,6 +106,7 @@ def simulate(controller, reference, duration, plant: QuadParams = CRAZYFLIE, pus
             force = force + drag_force(plant, data.xmat[body].reshape(3, 3), data.qvel[:3], air[k])
         data.xfrc_applied[body, :3] = force
         mujoco.mj_step(model, data, substeps)
+    log |= {f"est_{k}": v for k, v in estimates.items()}
     return {k: np.array(v) for k, v in log.items()}
 
 

@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from control.mixer import Mixer
-from control.params import CRAZYFLIE, GRAVITY, QuadParams
+from control.params import GRAVITY, OWN_DRONE, QuadParams
 
 RATE_HZ, ATTITUDE_EVERY, POSITION_EVERY = 500, 2, 10
 DT = 1 / RATE_HZ
@@ -68,9 +68,9 @@ def position_gains(wn: float, zeta: float) -> tuple[float, float]:
 @dataclass
 class Gains:
     """Starting gains from pole placement. Pole speeds are design choices, in rad/s."""
-    params: QuadParams = CRAZYFLIE
+    params: QuadParams = OWN_DRONE
     tilt_poles: tuple[float, float, float] = (26.0, 26.0, 0.8)
-    yaw_poles: tuple[float, float, float] = (8.0, 8.0, 0.8)  # slower: yaw torque is about 5 times weaker
+    yaw_poles: tuple[float, float, float] = (8.0, 8.0, 0.8)  # slower: yaw torque is about 4 times weaker
     # With tilt poles at 18 and xy at 2.5 the loops interact: damping of the worst mode drops to 0.31.
     xy_poles: tuple[float, float] = (2.2, 1.0)
     z_poles: tuple[float, float] = (3.0, 1.0)
@@ -105,7 +105,7 @@ def euler(q: np.ndarray) -> np.ndarray:
 
 
 class CascadedPID:
-    def __init__(self, params: QuadParams = CRAZYFLIE, gains: Gains | None = None):
+    def __init__(self, params: QuadParams = OWN_DRONE, gains: Gains | None = None):
         self.p = params
         self.g = gains or Gains(params)
         self.mixer = Mixer(params)

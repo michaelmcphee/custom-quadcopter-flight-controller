@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from control.lqr import LQR, axis_model, lqr, split_integral
-from control.params import CRAZYFLIE as P
+from control.params import OWN_DRONE as P
 from control.params import GRAVITY
 from control.pid import DT, Reference, State
 from sim.run import CASES

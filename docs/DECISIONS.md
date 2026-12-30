@@ -2,6 +2,78 @@
 
 Newest first. Add an entry when a choice would be annoying to rediscover.
 
+## 2026-12-30: Keep the generic 8520 motors
+We found no motor of this size with a real datasheet. The best seller table, from Racerstar, gives resistance and stall current but no thrust. The only thrust measurements are from notblackmagic.com. With a 75 mm propeller at 3.5 V, a generic motor gives 30 g and a T-Power gives 44 g. No shop we found sells the T-Power.
+We stay with the generic set. It is in stock, comes with matching propellers, and the design already assumes the weaker motor. Our own motor test replaces the datasheet.
+If the test shows that they are too weak, Racerstar is next. Strong motors have a price: four T-Power motors would draw 16 to 19 A at full throttle, and the battery plug allows 15 A in bursts.
+Brushless motors often come with thrust tables, but each one needs a speed controller. That is a different and more expensive board.
+
+## 2026-12-30: Design check before ordering the parts
+The parts were compared with manuals and datasheets where they exist. The motors have none, which is why one gets tested before the boards are ordered. Nothing in the carts was wrong, but one part was missing.
+**The ESP32 comes without pins.** DigiKey's sheet says so, the shop listings disagree with each other. One pin strip was added to the order.
+**The battery fits.** The maker of the A30 plug says it works in BT2.0 chargers and BT2.0 drones. The charger is for 4.35 V cells, and the battery is sold as HV, the usual name for those. The flow sensor comes with a cable for our plug, according to its manual.
+**Thrust to weight was too optimistic.** The old 1.9 to 2.4 assumed that the full battery voltage reaches the motors. With the loss in battery, plug, wires and switches it is 1.5 to 2.0. Both controllers were then flown with less and less thrust: they pass every limit on the true state down to 1.2, and every height limit on the EKF. A test now flies 1.25 at 72 g.
+**The ESP32 sits 3 mm higher than drawn,** because of the plastic on its pins, so it is level with the propellers. It moved to the middle, which makes the gap 5.4 mm instead of 3.0.
+**Added to the circuit:** a transistor that blocks a battery plug soldered backwards, for about 4 USD. xiao-s3-drone has the same one. Without it, that mistake destroys the board.
+**The board price is less certain than it looked,** because the IMU chip is listed from 2 to 19 USD. The range is now 95 to 185 CAD.
+Not checked: anything on real parts, JLCPCB stock, and the exact loss in the battery.
+
+## 2026-12-30: JLCPCB solders the whole board
+Owner's choice, to avoid soldering 28 tiny parts by hand. Two finished boards cost about 95 to 145 CAD (ESTIMATE from their fee list), against 14 to 35 for bare boards. The whole project goes from about 340 to 370 CAD to about 360 to 435. The design check above changed that to 355 to 470.
+**The IMU and the 5 V supply are now chips on the board,** not modules. They are the same chips as on the modules we had planned, MPU-6050 and TPS61023, so Flix and the simulated sensors still apply.
+**The ESP32 stays a plug-in module.** It brings its own USB, 3.3 V supply and antenna, which are the easiest things to get wrong, and the camera version fits the same sockets.
+What we lose: modules that can be tested or swapped one at a time. A design mistake now costs a batch, so `DESIGN.md` has a checklist before ordering.
+**The ESP32 comes from DigiKey,** although it is the only part from there. Amazon asked 30 CAD for one board, and the page showed the C5 instead of the S3. The version with pins was on backorder, so we solder 14 pins.
+**The motor test needs no board and no soldering:** one motor on a lab supply at 3.5 V. Thrust against duty waits for the real board.
+The drone gets 2.5 g lighter, 65 g, and the IMU moves from 16 mm to 2 mm from the centre of mass. Rerun in simulation: no limit moved, the same eight sideways failures remain. Path in wind: PID 1.7 cm, LQR 1.9 cm RMS, PID ahead on all eight drones and five seeds. Drift on the EKF is still up to 39 cm in 16 s.
+The IMU chip is old and marked "not recommended for new designs". Fine for two boards, wrong for a product.
+
+## 2026-12-29: All code now flies our own drone
+`OWN_DRONE` and `OWN_SENSORS` are the default for the controllers, EKF, simulator, benchmarks, demos and tests. Older entries below give Crazyflie numbers.
+The Crazyflie stays in `control/params.py`, because its numbers are published. One test flies it, to show that the gains come from the parameters and not from luck. Before the LQR change below, the same Crazyflie flights in the old and new code were identical bit for bit.
+**No limit was moved.** Pushes grew with the mass, so they change the speed by about as much as before. The drones in `CASES` now cover what we do not know about ours: mass, motor lag, thrust and inertia.
+**Faster height integral in the LQR** (weight 0.07 instead of 0.2, pole at 1.5 instead of 0.5 rad/s). With 20% extra mass, takeoff on the EKF took 4.0 s against a limit of 4 s. It now takes 2.2 s. The cost is phase margin in height, 48 instead of 50 degrees. Chosen from poles and margins before flying it. The path results did not change.
+**Path in wind:** PID 1.7 cm, LQR 1.8 cm RMS. The PID is ahead on all eight drones and all five seeds, as before.
+**EKF listening, worst of five seeds:** height 0.26 cm, speed 0.06 m/s, tilt 1.1 degrees RMS. Squared error over 20 seeds is 1.00 of what the filter predicts.
+**EKF in the loop:** the same four sideways limits fail for both controllers, from flow noise. Hover wander is up to 7 cm and drift up to 39 cm in 16 s.
+**Delay:** the PID flies with 16 ms and not with 18. The LQR flies with 24 and not with 26. Hover with one push, one seed.
+These results are only as good as the estimates in `OWN_DRONE`. Flow noise and drag are the weakest: the first is set equal to the Flow deck's wander, the second is scaled from the Crazyflie by propeller size.
+The range sensor model now decides from the real distance whether it works. Before, noise could fake a reading just below the shortest range.
+
+## 2026-12-29: We build our own drone
+Owner's choice. Designing and building it is part of the fun, and it shows electronics, mechanics and control in one project. It replaces the Crazyflie as the drone to fly. The simulator followed on the same day, see "All code now flies our own drone".
+Cost: about 330 to 365 CAD with tax, shipping and spares, checked on 2026-12-29. A Crazyflie 2.1+ was 240 USD before the radio and Flow deck, so ours does not cost more.
+What we lose: a drone that is known to work, and published parameters. We replace them with a bench test and first flights on Flix, so a hardware fault and a bug in our code can never be confused.
+Rejected: a ready-made M5Stack StampFly first (about 150 CAD extra, and a second drone to port the code to), and a webcam watching the drone (owner does not like it, and it only works in one room).
+
+## 2026-12-29: Main choices in the drone design
+Details in `DESIGN.md`. `python -m sim.design_check`, `python -m sim.flight_benchmark` and the tests check them.
+**8520 brushed motors with 75 mm propellers.** One small MOSFET per motor instead of four speed controllers. On the same measured motor, 75 mm gives 30 g at 3.5 V and 55 mm gives 26 g. Brushed motors wear out, so buy spares.
+**Plug-in modules on our own board** instead of bare chips. Everything can be hand-soldered and replaced. Changed on 2026-12-30, see "JLCPCB solders the whole board".
+**Straight to a real board, no hand-wired version.** The four motor switches carry up to 13 A, and loose wiring is the least reliable way to do that. The bench test covers the unknowns first.
+**Same pin map and holes as xiao-s3-drone**, so its firmware, Flix and its board all remain usable.
+**Processor in the middle.** The first layout had it in front, where the propellers would have hit it.
+**MPU-6050**, although it is old: cheap, sold everywhere, and supported by Flix and ESP-Drone. Replace it only if its noise turns out to be the limit.
+Flix has no license file. We may run it, but no code from it goes in this repo.
+
+## 2026-12-29: First flights on the EKF
+Takeoff, push and side step, five drones, three seeds, PID and LQR. Height, takeoff, largest push error and speed error pass. Nothing is unstable.
+Four sideways limits fail for both controllers: side step settling, side step RMS, push recovery, and hover RMS (5.4 cm PID, 5.6 cm LQR, limit 5 cm). They are marked as known failures in `tests/test_estimated_flight.py`. The limits were not moved.
+Cause: position comes only from adding up flow readings, so the estimate jitters by about 4 cm per sqrt(s) on each axis, and the drone follows it. Half the flow noise gives about half the wander.
+Not the cause: a loop problem. With clean readings and the same filter gains, every limit passes on every drone.
+A push fades to within 5 cm in 0.7 s (PID) and 0.8 s (LQR) when compared with the same flight without a push, nominal drone, six seeds. That matches flying on the true state.
+A faster PID position loop (3.0 instead of 2.2 rad/s) only cuts the wander from 5.2 to 4.2 cm. It does nothing for drift.
+The flow noise of 2 counts is what the firmware filter assumes, not a measurement. Measure it on the real drone before trusting these numbers.
+Trap: with no flow noise at all, rounding to whole counts hides any speed below 0.1 m/s at 1 m height, and the drone wanders more. Noise-free tests need finer counts.
+
+## 2026-12-29: EKF design
+Error-state EKF with 15 states in `control/ekf.py`: position, velocity, a small rotation error, gyro bias, accelerometer bias. The IMU drives the prediction, so the filter needs no mass, thrust or drag, and a wrong mass cannot hurt it.
+Readings are used one number at a time, so there is no matrix to invert in C.
+No tuning: every noise value is the one in `SENSORS`, and the limits were fixed before the first run.
+Listening to the windy path, worst of five seeds: height 0.14 cm, speed 0.07 m/s, tilt 1.2 degrees RMS. Over 20 seeds the squared error is 0.96 of what the filter predicts, where 1 is honest.
+This is the best case. The simulated sensors follow the same equations as the filter, the noise is white, the floor is flat and the range sensor has no offset. Expect worse on the real drone.
+Biases are modelled as constant, which is true in simulation only. Add a small random walk before milestone 5.
+
 ## 2026-12-29: Sensors for milestone 3
 IMU, downward range sensor and optical flow, as on a Crazyflie 2.1+ with the Flow deck v2. This is the default purchase, so nothing in the estimator depends on hardware we would not have.
 Nothing measures x, y or yaw directly. The EKF can hold velocity, height and tilt, but x, y and yaw will drift slowly. That is a limit of the sensors, not a bug. Removing it needs a position system (Lighthouse or motion capture).
@@ -42,6 +114,7 @@ Cost: the delay margin fell from 32 ms to 18 ms. In simulation 16 ms of delay fl
 Neither is for the 29 g 2.1+, so tests also fly the higher value.
 
 ## 2026-12-27: Controls first, no custom PCB
+**Replaced on 2026-12-29** by "We build our own drone".
 The custom flight controller PCB is dropped. It is a common project, it delays all control work until the end, and the goal is controls and autonomy.
 What is lost: board layout and hardware bring-up experience. Reopen only if a real need appears that no off-the-shelf board meets.
 
@@ -50,6 +123,7 @@ Transport Canada does not require registration or a pilot certificate under 250 
 Replaces the old 5-inch, 750 g target.
 
 ## 2026-12-27: Crazyflie as the reference drone
+**Replaced on 2026-12-29.** Now only a second drone to test the controllers on, and the source of some estimates.
 Chosen for simulation now and as the default purchase later. Reasons: about 29 g, safe indoors, open firmware in C, support for custom controllers, and existing simulators, including one from the manufacturer.
 Limits: small payload, and stable position hold needs an extra positioning sensor such as the Flow deck.
 Seen on 2026-12-27: Crazyflie 2.1+ at 240 USD, Crazyflie 2.1 Brushless at 480 USD and out of stock until mid January at Bitcraze. The radio and Flow deck cost extra. Not a commitment to buy.

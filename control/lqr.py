@@ -28,7 +28,7 @@ import numpy as np
 from scipy.linalg import expm, solve_discrete_are
 
 from control.mixer import Mixer
-from control.params import CRAZYFLIE, GRAVITY, QuadParams
+from control.params import GRAVITY, OWN_DRONE, QuadParams
 from control.pid import DT, Reference, State, euler
 
 
@@ -78,7 +78,9 @@ class Weights:
     # integral m s, position m, velocity m/s, tilt rad, rate rad/s, angular acceleration rad/s^2
     xy: tuple[float, ...] = (0.2, 0.15, 0.5, 0.35, 1.0, np.inf)
     xy_command: float = 200.0  # rad/s^2
-    z: tuple[float, ...] = (0.2, 0.1, 0.5, np.inf)
+    # The height integral learns a wrong mass, with a pole at 1.5 rad/s. At 0.2 it was 0.5 rad/s, too slow for a
+    # drone whose mass is an estimate. The faster integral costs 2 degrees of phase margin.
+    z: tuple[float, ...] = (0.07, 0.1, 0.5, np.inf)
     z_command: float = 5.0  # m/s^2
     yaw: tuple[float, ...] = (0.2, 0.2, 0.75, np.inf)
     yaw_command: float = 10.0  # rad/s^2
@@ -87,7 +89,7 @@ class Weights:
 
 
 class LQR:
-    def __init__(self, params: QuadParams = CRAZYFLIE, weights: Weights | None = None):
+    def __init__(self, params: QuadParams = OWN_DRONE, weights: Weights | None = None):
         self.p = params
         self.w = w = weights or Weights()
         self.mixer = Mixer(params)

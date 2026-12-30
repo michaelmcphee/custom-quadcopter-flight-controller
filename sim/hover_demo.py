@@ -11,7 +11,7 @@ import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from control.params import CRAZYFLIE
+from control.params import OWN_DRONE
 from control.pid import RATE_HZ, CascadedPID, Reference
 from sim.run import Imperfections, Push, simulate
 
@@ -22,7 +22,7 @@ OUT = Path(__file__).parents[1] / "out"
 FPS = 50
 DURATION = 13.0
 TARGET = np.array([0.0, 0.0, 1.0])
-PUSHES = (Push(5.0, 0.1, (0.0, 0.3, 0.0)), Push(9.0, 0.1, (0.15, -0.25, 0.0)))
+PUSHES = (Push(5.0, 0.1, (0.0, 0.7, 0.0)), Push(9.0, 0.1, (0.35, -0.6, 0.0)))
 SHOW_PUSH = 0.5  # s, how long the arrow stays on screen. The push itself lasts 0.1 s.
 FONT = Path(matplotlib.get_data_path()) / "fonts/ttf/DejaVuSans.ttf"
 
@@ -61,12 +61,12 @@ class Recorder:
         active = next((p for p in PUSHES if p.start <= t < p.start + SHOW_PUSH), None)
         if active:
             force = np.array(active.force)
-            tail = pos - 0.06 * force / np.linalg.norm(force)
+            tail = pos - 0.1 * force / np.linalg.norm(force)
             arrow = add_marker(scene, mujoco.mjtGeom.mjGEOM_ARROW, (0.01, 0.01, 0.01), pos, (1, 0.35, 0.1, 1))
-            mujoco.mjv_connector(arrow, mujoco.mjtGeom.mjGEOM_ARROW, 0.012, tail - 0.8 * force, tail)
+            mujoco.mjv_connector(arrow, mujoco.mjtGeom.mjGEOM_ARROW, 0.012, tail - 0.35 * force, tail)
             arrow.size[2] *= 2  # MuJoCo draws arrows at half the connector length
 
-        self.close.update_scene(data, camera(pos, 0.24, 215, -20))
+        self.close.update_scene(data, camera(pos, 0.4, 215, -25))
         frame = Image.fromarray(self.main.render())
         inset = Image.fromarray(self.close.render())
         frame.paste(inset, (1280 - 384 - 20, 720 - 288 - 20))
@@ -108,10 +108,10 @@ def plot(log, path):
     axes[1].set_title("Sideways position (cm)", loc="left", fontsize=10)
     axes[1].legend(frameon=False, loc="upper left", ncols=2)
     axes[2].fill_between(t, 1000 * motors.min(1), 1000 * motors.max(1), color=blue, alpha=0.8, lw=0)
-    axes[2].axhline(1000 * CRAZYFLIE.thrust_max, color=muted, lw=1, ls="--")
-    axes[2].text(DURATION, 1000 * CRAZYFLIE.thrust_max - 3, "motor limit", ha="right", va="top", color=muted)
+    axes[2].axhline(1000 * OWN_DRONE.thrust_max, color=muted, lw=1, ls="--")
+    axes[2].text(DURATION, 1000 * OWN_DRONE.thrust_max - 8, "motor limit", ha="right", va="top", color=muted)
     axes[2].set_title("Motor thrust, lowest to highest of the four (mN)", loc="left", fontsize=10)
-    axes[2].set_ylim(0, 130)
+    axes[2].set_ylim(0, 1080 * OWN_DRONE.thrust_max)
     axes[2].set_xlabel("time (s)")
     for ax in axes:
         for p in PUSHES:

@@ -11,17 +11,25 @@ from dataclasses import replace
 import mujoco
 import numpy as np
 
+from control.ekf import START_ANGLE, START_POS, START_VEL, rotate
 from control.measurement import Measurement
-from control.params import GRAVITY, SENSORS, SensorParams
-from control.pid import RATE_HZ
+from control.params import GRAVITY, OWN_SENSORS, SensorParams
+from control.pid import RATE_HZ, State
 
-IDEAL = replace(SENSORS, gyro_noise=0, gyro_bias=0, accel_noise=0, accel_bias=0, range_noise=0, flow_noise=0)
+IDEAL = replace(OWN_SENSORS, gyro_noise=0, gyro_bias=0, accel_noise=0, accel_bias=0, range_noise=0, flow_noise=0)
+
+
+def rough_start(true: State, seed: int) -> State:
+    """What an estimator is told at the start: wrong by about as much as the EKF assumes it might be."""
+    noise = np.random.default_rng([seed, 3]).normal(size=(3, 3))
+    return State(true.pos + START_POS * noise[0], true.vel + START_VEL * noise[1],
+                 rotate(true.quat, START_ANGLE * noise[2]), true.omega.copy())
 
 
 class Sensors:
     """Call `read` once per controller step, after `mj_forward`. Same seed, same noise, whatever is flown."""
 
-    def __init__(self, params: SensorParams = SENSORS, seed: int = 0):
+    def __init__(self, params: SensorParams = OWN_SENSORS, seed: int = 0):
         self.p = params
         self.rng = np.random.default_rng([seed, 2])  # stream 1 is the wind
         self.gyro_bias = params.gyro_bias * self.rng.normal(size=3)
@@ -61,11 +69,10 @@ class Sensors:
             self.angle, self.flow_ok = np.zeros(2), True
         if self._due(p.range_hz) and up > 0.1:
             distance = height / np.cos(max(np.arccos(min(up, 1.0)) - p.range_half_cone, 0.0))
-            distance = p.range_step * np.round((distance + p.range_noise * noise[8]) / p.range_step)
-            if p.range_min <= distance < p.range_max:
-                out.range = float(distance)
+            if p.range_min <= distance < p.range_max:  # the real distance, so noise cannot fake a reading
+                out.range = float(p.range_step * np.round((distance + p.range_noise * noise[8]) / p.range_step))
         return out
 
     def _due(self, hz: int) -> bool:
-        """True `hz` times per second. 40 Hz does not divide 500 Hz, so the gap alternates 12 and 13 steps."""
+        """True `hz` times per second. If hz does not divide 500, the gaps alternate."""
         return self.step * hz // RATE_HZ > (self.step - 1) * hz // RATE_HZ

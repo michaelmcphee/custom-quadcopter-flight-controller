@@ -3,7 +3,8 @@ import mujoco
 import numpy as np
 import pytest
 
-from control.params import CRAZYFLIE, GRAVITY, SENSORS
+from control.params import GRAVITY, OWN_DRONE
+from control.params import OWN_SENSORS as SENSORS
 from control.pid import RATE_HZ
 from sim.plant import REST_HEIGHT, build_model
 from sim.sensor_demo import dead_reckon, record
@@ -55,19 +56,19 @@ def test_accelerometer_does_not_see_tilt_in_flight():
     data = mujoco.MjData(model := build_model())
     data.qpos[2] = 1
     mujoco.mju_axisAngle2Quat(data.qpos[3:7], [0.0, 1, 0], 0.2)
-    data.act[:] = CRAZYFLIE.hover_thrust
+    data.act[:] = OWN_DRONE.hover_thrust
     mujoco.mj_forward(model, data)
     assert data.qacc[0] > 1  # m/s^2, it does accelerate forward
     assert np.allclose(Sensors(IDEAL).read(data).accel, [0, 0, GRAVITY], atol=0.01)
 
 
 def test_flow_signs_and_sizes():
-    # At 2 m height, 1 m/s moves the ground by 0.5 rad/s. One count is 0.2 rad/s, hence the tolerance.
-    assert np.allclose(flow_rate(2, LEVEL, [1, 0, 0], ZERO), [0.5, 0], atol=0.11)
-    assert np.allclose(flow_rate(2, LEVEL, [0, 1, 0], ZERO), [0, 0.5], atol=0.11)
-    assert np.allclose(flow_rate(1, LEVEL, ZERO, [2, 0, 0]), [0, 2], atol=0.11)
-    assert np.allclose(flow_rate(1, LEVEL, ZERO, [0, 2, 0]), [-2, 0], atol=0.11)
-    assert np.allclose(flow_rate(1, LEVEL, ZERO, [0, 0, 2]), [0, 0], atol=0.11)
+    # At 2 m height, 1 m/s moves the ground by 0.5 rad/s. One count is 0.01 rad/s, hence the tolerance.
+    assert np.allclose(flow_rate(2, LEVEL, [1, 0, 0], ZERO), [0.5, 0], atol=0.006)
+    assert np.allclose(flow_rate(2, LEVEL, [0, 1, 0], ZERO), [0, 0.5], atol=0.006)
+    assert np.allclose(flow_rate(1, LEVEL, ZERO, [2, 0, 0]), [0, 2], atol=0.006)
+    assert np.allclose(flow_rate(1, LEVEL, ZERO, [0, 2, 0]), [-2, 0], atol=0.006)
+    assert np.allclose(flow_rate(1, LEVEL, ZERO, [0, 0, 2]), [0, 0], atol=0.006)
 
 
 def test_flow_matches_a_camera_looking_at_a_fixed_floor_point():
@@ -80,23 +81,24 @@ def test_flow_matches_a_camera_looking_at_a_fixed_floor_point():
     mujoco.mju_quat2Mat(turn, quat)
     seen = (rot @ turn.reshape(3, 3)).T @ (point - camera - vel * dt)
     shift = seen[:2] / -seen[2]  # tangent of the angle, forward and left
-    assert np.allclose(flow_rate(height, rot, vel, omega), -shift / dt, atol=0.11)
+    assert np.allclose(flow_rate(height, rot, vel, omega), -shift / dt, atol=0.006)
 
 
 def test_range_at_tilt():
     def distance(angle):
         return next(m.range for m in readings(IDEAL, 0.1, 1, tilted(0, angle), ZERO, ZERO, ZERO) if m.range)
-    assert distance(0) == distance(np.radians(7)) == 1
-    assert distance(np.radians(27.5)) == pytest.approx(1 / np.cos(np.radians(20)), abs=1e-3)
+    cone = SENSORS.range_half_cone
+    assert distance(0) == distance(0.9 * cone) == 1
+    assert distance(cone + np.radians(20)) == pytest.approx(1 / np.cos(np.radians(20)), abs=1e-3)
 
 
 def test_rates():
     m = readings(SENSORS, 10, 1, LEVEL, ZERO, ZERO, ZERO)
-    assert sum(x.range is not None for x in m) == 400
-    assert sum(x.flow is not None for x in m) == 1000
+    assert sum(x.range is not None for x in m) == 10 * SENSORS.range_hz
+    assert sum(x.flow is not None for x in m) == 10 * SENSORS.flow_hz
 
 
-@pytest.mark.parametrize("height, range_works, flow_works", [(0.014, 0, 0), (0.06, 1, 0), (0.5, 1, 1), (6, 0, 1)])
+@pytest.mark.parametrize("height, range_works, flow_works", [(0.016, 0, 0), (0.06, 1, 0), (0.5, 1, 1), (7, 0, 1)])
 def test_no_reading_outside_the_working_height(height, range_works, flow_works):
     m = readings(SENSORS, 1, height, LEVEL, ZERO, ZERO, ZERO)
     assert any(x.range is not None for x in m) == range_works
@@ -145,11 +147,12 @@ def test_ideal_flow_and_range_agree_with_the_true_motion(ideal_flight):
     speed, height = [], []
     for k, x in enumerate(m):
         if x.range is not None:
-            height.append(x.range - log["pos"][k, 2])
+            up = 1 - 2 * np.sum(log["quat"][k, 1:3] ** 2)  # cosine of the tilt
+            height.append(x.range * np.cos(max(np.arccos(up) - IDEAL.range_half_cone, 0)) - log["pos"][k, 2])
         if x.flow is not None:
             rate = x.flow * IDEAL.flow_hz / IDEAL.flow_counts_per_rad
-            gyro = np.mean([y.gyro for y in m[k - 4:k + 1]], axis=0)
+            gyro = np.mean([y.gyro for y in m[k + 1 - RATE_HZ // IDEAL.flow_hz:k + 1]], axis=0)
             guess = log["pos"][k, 2] * np.array([rate[0] + gyro[1], rate[1] - gyro[0]])
             speed.append(guess - log["vel"][k, :2])  # tilt is ignored, it stays under about 12 degrees
-    assert np.sqrt(np.mean(np.square(speed))) < 0.1  # m/s, mostly rounding to whole counts
-    assert np.abs(height).max() < 0.015
+    assert np.sqrt(np.mean(np.square(speed))) < 0.1  # m/s
+    assert np.abs(height).max() < 0.002

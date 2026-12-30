@@ -1,7 +1,9 @@
 # Plan
 
-Current milestone: **3**
+Current milestone: **4**, with the last tasks of 3 as filler while parts are in the mail.
 
+We build our own drone: own circuit board, own printed frame, own controller and estimator. JLCPCB solders the parts onto the board.
+The design is in [DESIGN.md](DESIGN.md) and the parts are in [SHOPPING.md](SHOPPING.md).
 Each milestone ends with something worth showing, so stopping after any of them still leaves a finished piece of work.
 
 | # | Milestone | Done when |
@@ -9,14 +11,59 @@ Each milestone ends with something worth showing, so stopping after any of them 
 | 0 | Environment works | `python -m pytest -q` passes on the owner's computer |
 | 1 | Hover in simulation | Our own four-motor model and a cascaded PID hold 1 m, recover from a push, and there is a video |
 | 2 | Better controller | LQR and PID follow the same path under the same noise and wind, with an error table and plots |
-| 3 | State estimation | An EKF flies the drone from noisy simulated sensors instead of true state |
-| 4 | Real-time code | Controller and estimator ported to C and matching the Python output in tests |
-| 5 | Real flight | Our controller hovers a real drone, with simulated and real logs on one plot |
+| 3 | State estimation | An EKF flies the simulated drone from noisy sensors instead of true state |
+| 4 | Our own drone flies | Our board and frame hover under phone control with Flix firmware, on video. Motors and sensors are measured |
+| 5 | Our own code flies it | Our controller and EKF hold position on the real drone, with simulated and real logs on one plot |
 | 6 | Target following | The drone keeps a moving target in view, then finds it again after it is hidden |
 
-## Hardware gate
-Buy nothing before milestone 3 passes. Milestones 0 to 4 cost nothing.
-Default choice is a Crazyflie 2.1+ (see `DECISIONS.md`). Recheck price and stock at that time.
+## Limits on money and time
+- Total 500 CAD. Everything for the first drone is about 355 to 470. The boards are the open part, and we see their real price before paying. There is no room for a second batch, and the camera (about 30 to 50) only fits if the boards are not at the top of their range.
+- The owner places every order.
+- If the first board fails, stop and choose together: fix it by hand, pay for a second batch (95 to 185), or order the open xiao-s3-drone board, which fits the same frame.
+
+## Milestone 4 tasks
+Order matters: measure one motor and finish the checklist before paying for boards.
+
+While waiting for parts
+- [x] Design, parts list and a check against manuals and datasheets (`DESIGN.md`, `SHOPPING.md`, `python -m sim.design_check`)
+- [ ] Owner orders from [SHOPPING.md](SHOPPING.md): Rotor Village, Amazon and DigiKey. The carts were checked on 2026-12-30, 228.49 CAD in total. Tick this when the owner says all three are placed
+- [ ] Frame model, ready to print. Print the motor test rings and one frame
+- [ ] Circuit in KiCad from the tables in `DESIGN.md`, every part with its JLCPCB number and in stock. KiCad is not installed yet, so ask first
+- [ ] Board layout, all parts on one side. Files for the board, parts list and part positions. Not ordered yet
+
+Before paying for boards
+- [ ] One motor with propeller in a printed ring, clamped on a kitchen scale, on a lab supply at 3.5 V and 4.2 V: thrust and current. **Go on only above 26 g at 3.5 V**
+- [ ] The checklist "Check before ordering" in `DESIGN.md`, all seven points
+- [ ] Owner orders two assembled boards from JLCPCB
+
+On the desk with the real board, propellers off unless stated
+- [ ] Check for shorts, then USB only. The ESP32 reads the IMU at 500 Hz and the flow sensor at 50 Hz, and logs to the laptop
+- [ ] Sensor noise and bias at rest, and the flow signs and tilt response by hand. Put the values in `OWN_SENSORS`
+- [ ] Solder the plug and motors. Battery without propellers: motor order, direction, all off at startup
+- [ ] One propeller on, drone clamped on the scale: thrust against duty and battery voltage
+- [ ] Motor lag from the sound of a throttle step: propeller pitch over time gives speed, and thrust goes with speed squared
+- [ ] Weigh the drone. Put mass, thrust and lag in `OWN_DRONE`, then run the tests, `python -m sim.design_check` and `python -m sim.flight_benchmark` again
+
+Fly
+- [ ] Test the stops: lost connection, 60 degrees of tilt, stop button
+- [ ] First hover on Flix, low and over something soft. Video to `docs/img/`, `README.md` updated
+
+## Milestone 5, in outline
+Port mixer, controller and EKF to C++ and check them against the Python output. Let the biases drift. Measure the loop delay: in simulation the PID flies with 16 ms and not with 18, the LQR with 24 and not with 26.
+Then fly in steps: attitude, height, position hold. Compare real logs with the simulation of `OWN_DRONE`.
+
+## Milestone 6, in outline
+Swap in the camera version of the ESP32. It streams to the laptop, which finds the target and sends back where to go. The drone still flies itself.
+
+## Milestone 3 tasks (finish while parts are in the mail)
+All of it now flies our own drone, `OWN_DRONE` with `OWN_SENSORS`.
+- [x] Sensor models with sourced noise and bias: IMU, downward range, optical flow. IMU-only baseline (`python -m sim.sensor_demo`)
+- [x] EKF in `control/ekf.py`: write down states and limits first, then predict and update steps, Jacobians checked against finite differences
+- [x] EKF listens to a recorded flight: errors in height, velocity and tilt against limits, and a check that its own uncertainty is honest (`python -m sim.estimator_benchmark`)
+- [x] EKF in the loop: `simulate` takes an optional `estimator`
+- [ ] PID and LQR hover, take a push and take off from the floor on estimated state (`python -m sim.flight_benchmark`). Flown: stable, height passes, but four sideways limits fail from flow noise. Open: what to do about those limits
+- [ ] EKF in the path benchmark: table against true state, with sideways drift and yaw drift reported separately
+- [ ] Video or plot copied to `docs/img/`, and `README.md` updated
 
 ## Milestone 1 tasks
 - [x] Parameter file: mass, inertia, arm length, motor thrust and torque limits, motor lag, each with a source
@@ -34,15 +81,7 @@ Default choice is a Crazyflie 2.1+ (see `DECISIONS.md`). Recheck price and stock
 - [x] LQR added to the path benchmark, with table and plot. Report it even if the PID wins.
 - [x] Side-by-side video in `out/`, best one copied to `docs/img/`, and `README.md` updated
 
-Result, five seeds: PID 1.6 cm RMS and LQR 1.8 cm on the nominal drone. The PID is ahead on every drone and seed.
-
-## Milestone 3 tasks
-- [x] Sensor models with sourced noise and bias: IMU, downward range, optical flow. IMU-only baseline (`python -m sim.sensor_demo`)
-- [ ] EKF in `control/ekf.py`: write down states and limits first, then predict and update steps, Jacobians checked against finite differences
-- [ ] EKF listens to a recorded flight: errors in height, velocity and tilt against limits, and a check that its own uncertainty is honest
-- [ ] EKF in the loop: PID and LQR hover, take a push and take off from the floor on estimated state
-- [ ] EKF in the path benchmark: table against true state, with sideways drift and yaw drift reported separately
-- [ ] Video or plot copied to `docs/img/`, and `README.md` updated
+Result, five seeds, our own drone as designed: PID 1.7 cm RMS and LQR 1.9 cm. The PID is ahead on every drone and seed. On the Crazyflie model it was 1.6 and 1.8 cm.
 
 ## Later milestones
 Write the task list for a milestone only when it starts.

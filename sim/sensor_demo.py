@@ -12,7 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from control.params import GRAVITY, SENSORS
+from control.params import GRAVITY, OWN_SENSORS
 from control.path import CENTRE, figure_eight
 from control.pid import RATE_HZ, CascadedPID
 from sim.path_benchmark import DURATION, OUT, SEEDS
@@ -21,7 +21,7 @@ from sim.sensors import Sensors
 from sim.wind import Wind
 
 
-def record(params=SENSORS, seed=0, seconds=DURATION):
+def record(params=OWN_SENSORS, seed=0, seconds=DURATION):
     """Return (true log, one Measurement per controller step)."""
     sensors, measurements = Sensors(params, seed), []
     log = simulate(CascadedPID(), figure_eight, seconds, imperfections=Imperfections(), seed=seed, start=CENTRE,
@@ -55,9 +55,10 @@ def fly(seed):
 
 def flow_speed(m, k) -> float:
     """Forward speed from one flow reading, the gyro and the last range reading. Treats the drone as level."""
-    height = next((x.range for x in reversed(m[max(k - 13, 0):k + 1]) if x.range is not None), CENTRE[2])
-    pitch_rate = np.mean([x.gyro[1] for x in m[max(k - 4, 0):k + 1]])
-    return height * (m[k].flow[0] * SENSORS.flow_hz / SENSORS.flow_counts_per_rad + pitch_rate)
+    p = OWN_SENSORS
+    height = next((x.range for x in reversed(m[max(k - RATE_HZ // p.range_hz, 0):k + 1]) if x.range is not None), CENTRE[2])
+    pitch_rate = np.mean([x.gyro[1] for x in m[max(k + 1 - RATE_HZ // p.flow_hz, 0):k + 1]])
+    return height * (m[k].flow[0] * p.flow_hz / p.flow_counts_per_rad + pitch_rate)
 
 
 def plot(flights, path):
@@ -71,7 +72,7 @@ def plot(flights, path):
     fig, (top, low) = plt.subplots(2, 1, figsize=(8, 7), sharex=True, layout="constrained")
     fig.suptitle("Simulated sensors on the windy figure eight", x=0.01, ha="left", fontsize=12)
     f = flights[0]
-    top.plot(f["flow_t"], f["flow_speed"], ".", ms=2.5, color=blue, alpha=0.5, label="single flow readings, 100 Hz")
+    top.plot(f["flow_t"], f["flow_speed"], ".", ms=2.5, color=blue, alpha=0.5, label=f"single flow readings, {OWN_SENSORS.flow_hz} Hz")
     top.plot(f["t"], f["vel_x"], color=ink, lw=2, label="true speed")
     top.set_title("Forward speed (m/s), seed 0", loc="left", fontsize=10)
     top.legend(frameon=False, loc="upper right", bbox_to_anchor=(1, 1.15), ncols=2, markerscale=4)
