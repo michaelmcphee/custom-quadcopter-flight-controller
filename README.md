@@ -2,6 +2,8 @@
 
 I am building a palm-sized quadrotor and writing the controllers and estimators that fly it, tested in simulation first. The end goal is a drone that follows a moving target and finds it again after it is hidden.
 
+The PID below also flies this drone in your browser, on [my website](https://michaelmcphee.github.io/projects/drone/).
+
 ![PID and LQR flying the same figure eight in gusty wind, side by side, with their tracking error below](docs/img/path.gif)
 
 *Simulation, not a real flight. Both drones get the same wind and sensor noise. The yellow dot is the target, and the inset is centred on it.*
@@ -136,8 +138,12 @@ The last six print tables and save plots and videos in `out/`.
 - `tests/` checks on signs, stability margins, flight performance and the print file
 - `docs/` plan, drone design, shopping list and decisions
 
-`BUILDLOG.md`, and the Word, PDF and diagram files in `docs/` are from the first version of this project, a custom STM32 flight controller board. That design was dropped in December 2026. The current drone is a new and much smaller one.
+The oldest commits are from the first version of this project, a custom STM32 flight controller board for a bigger drone. That design was dropped in December 2026.
 
 ## Credits
 
 Motor thrust is from [notblackmagic.com](https://notblackmagic.com/projects/motor-test-stand/). Crazyflie parameters are from the [Bitcraze firmware](https://github.com/bitcraze/crazyflie-firmware) and [Eschmann et al.](https://arxiv.org/abs/2404.07837), and its drag from [gym-pybullet-drones](https://github.com/utiasDSL/gym-pybullet-drones). The Crazyflie model in `sim/models/` is from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), under the MIT License in [sim/models/bitcraze_crazyflie_2/LICENSE](sim/models/bitcraze_crazyflie_2/LICENSE).
+
+## License
+
+The code and the frame are under the [MIT License](LICENSE). The circuit board files will be under CERN-OHL-S-2.0, because the circuit follows xiao-s3-drone.

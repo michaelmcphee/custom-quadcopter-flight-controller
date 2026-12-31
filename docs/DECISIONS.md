@@ -3,11 +3,11 @@
 Newest first. Add an entry when a choice would be annoying to rediscover.
 
 ## 2026-12-30: The frame is now Python code (build123d)
-Owner's choice, after build123d worked well in the capstone. `hardware/frame/frame.py` draws the frame, the fit gauge and the test stand, and writes the print files. It replaces the design made in Claude's 3D Builds, which could not be rebuilt from this repo.
+Chosen because build123d worked well in my capstone. `hardware/frame/frame.py` draws the frame, the fit gauge and the test stand, and writes the print files. It replaces the design made in Claude's 3D Builds, which could not be rebuilt from this repo.
 **One number sets the motor hole:** `BORE` in `sim/parts.py`. The CAD, the simulator and the tests all read it. A test fails if the frame was not rebuilt after a change.
 **The shapes are the same.** Frame and stand differ from the old design by 0.000 mm3. The gauge differs only in the font of its raised numbers. PrusaSlicer gives the same plastic, and times within a minute.
 **A second Python environment,** because the geometry engine under build123d has no version for Python 3.15 yet. It runs on 3.14. The simulation does not need it.
-What we lose: the built-in strength test. The old result still holds while the shape stays the same. Test again before making any wall thinner. The landing test is saved in the [online design](https://claude.ai/artifact/VmB8Mj3uribpD61dnfpyC8). Running it needs Node, which is in `~/.cache/cad-node`.
+What we lose: the built-in strength test. The old result still holds while the shape stays the same. Test again before making any wall thinner. The landing test is saved with the old design, not in this repo.
 
 ## 2026-12-30: The frame, and what it really weighs
 **16.3 g from the slicer, not 13.** A first open frame twisted when one foot landed first. Closing the battery bay into a tube fixed that and cost the weight. The old 1.5 g for the screws was also too low: four steel M3 x 10 are about 3.8 g.
@@ -20,7 +20,7 @@ If the motor test disappoints, the screws are the first place to save weight, th
 Not checked: anything printed, the grip on a real motor, vibration, and every size of a bought part.
 
 ## 2026-12-30: No weak options just for show
-Owner's choice. The PID without feedforward is gone from the benchmark, the plot, the tests and the README. We knew it was worse, so it proved nothing.
+The PID without feedforward is gone from the benchmark, the plot, the tests and the README. We knew it was worse, so it proved nothing.
 From now on, a comparison only has options that could win. The aim is one good drone, not many plots.
 
 ## 2026-12-30: Keep the generic 8520 motors
@@ -41,7 +41,7 @@ The parts were compared with manuals and datasheets where they exist. The motors
 Not checked: anything on real parts, JLCPCB stock, and the exact loss in the battery.
 
 ## 2026-12-30: JLCPCB solders the whole board
-Owner's choice, to avoid soldering 28 tiny parts by hand. Two finished boards cost about 95 to 145 CAD (ESTIMATE from their fee list), against 14 to 35 for bare boards. The whole project goes from about 340 to 370 CAD to about 360 to 435. The design check above changed that to 355 to 470.
+This avoids soldering 28 tiny parts by hand. Two finished boards cost about 95 to 145 CAD (ESTIMATE from their fee list), against 14 to 35 for bare boards. The whole project goes from about 340 to 370 CAD to about 360 to 435. The design check above changed that to 355 to 470.
 **The IMU and the 5 V supply are now chips on the board,** not modules. They are the same chips as on the modules we had planned, MPU-6050 and TPS61023, so Flix and the simulated sensors still apply.
 **The ESP32 stays a plug-in module.** It brings its own USB, 3.3 V supply and antenna, which are the easiest things to get wrong, and the camera version fits the same sockets.
 What we lose: modules that can be tested or swapped one at a time. A design mistake now costs a batch, so `DESIGN.md` has a checklist before ordering.
@@ -63,10 +63,10 @@ These results are only as good as the estimates in `OWN_DRONE`. Flow noise and d
 The range sensor model now decides from the real distance whether it works. Before, noise could fake a reading just below the shortest range.
 
 ## 2026-12-29: We build our own drone
-Owner's choice. Designing and building it is part of the fun, and it shows electronics, mechanics and control in one project. It replaces the Crazyflie as the drone to fly. The simulator followed on the same day, see "All code now flies our own drone".
+Designing and building it is part of the fun, and it shows electronics, mechanics and control in one project. It replaces the Crazyflie as the drone to fly. The simulator followed on the same day, see "All code now flies our own drone".
 Cost: about 330 to 365 CAD with tax, shipping and spares, checked on 2026-12-29. A Crazyflie 2.1+ was 240 USD before the radio and Flow deck, so ours does not cost more.
 What we lose: a drone that is known to work, and published parameters. We replace them with a bench test and first flights on Flix, so a hardware fault and a bug in our code can never be confused.
-Rejected: a ready-made M5Stack StampFly first (about 150 CAD extra, and a second drone to port the code to), and a webcam watching the drone (owner does not like it, and it only works in one room).
+Rejected: a ready-made M5Stack StampFly first (about 150 CAD extra, and a second drone to port the code to), and a webcam watching the drone (it only works in one room).
 
 ## 2026-12-29: Main choices in the drone design
 Details in `DESIGN.md`. `python -m sim.design_check`, `python -m sim.flight_benchmark` and the tests check them.
@@ -152,7 +152,7 @@ Seen on 2026-12-27: Crazyflie 2.1+ at 240 USD, Crazyflie 2.1 Brushless at 480 US
 
 ## 2026-12-27: MuJoCo for simulation
 Installs with pip on Windows, is fast, and has a Crazyflie model under the MIT License.
-The model is from `google-deepmind/mujoco_menagerie`, commit 0b8773a. Its actuators are placeholders, see `CLAUDE.md`.
+The model is from `google-deepmind/mujoco_menagerie`, commit 0b8773a. Its actuators are placeholders: its README says the limits are arbitrary, and the moment signs are negative. Nothing is tuned against it. `sim/quad.xml` has four motor thrusts instead.
 
 ## 2026-12-27: Repo stays in OneDrive
-Owner's choice. Protection: venv and large outputs stay outside sync or out of git, and work is committed and pushed every session so GitHub holds a good copy.
+Protection: venv and large outputs stay outside sync or out of git, and work is committed and pushed every session so GitHub holds a good copy.

@@ -122,7 +122,7 @@ Nothing on this board can be swapped by hand easily, so a mistake costs a whole 
 4. The ESP32 socket spacing measured on the real module.
 5. Position and rotation of every part in JLCPCB's preview, above all the IMU, diodes and MOSFETs.
 6. The board outline and holes test-printed on paper and laid on the frame.
-7. The owner sees the final price and orders.
+7. Look at the final price once more, then order.
 
 ## Assembly
 About 25 solder joints are left: 14 pins on the ESP32, 8 motor wires, and 2 to 4 for the battery plug.
@@ -134,7 +134,7 @@ About 25 solder joints are left: 14 pins on the ESP32, 8 motor wires, and 2 to 4
 5. **Propellers last,** after the direction, order and stop tests.
 
 ## Frame
-Files are in `hardware/frame/`. `tests/test_frame.py` checks `frame.stl` against the parts list. All three parts are drawn in Python, in `hardware/frame/frame.py`. A [3D view](https://claude.ai/artifact/VmB8Mj3uribpD61dnfpyC8) from 2026-12-30 shows the same shape, and only the owner can open it. It does not follow later changes.
+Files are in `hardware/frame/`. `tests/test_frame.py` checks `frame.stl` against the parts list. All three parts are drawn in Python, in `hardware/frame/frame.py`.
 
 | Print | Plastic | Time | Settings in PrusaSlicer, for the MK3S |
 |---|---|---|---|

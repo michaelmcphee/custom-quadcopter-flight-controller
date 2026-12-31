@@ -1,4 +1,4 @@
-"""Setup check: the simulator installs, loads the drone model and behaves as documented in CLAUDE.md."""
+"""Setup check: the simulator installs, and the Crazyflie model loads and behaves as expected."""
 from pathlib import Path
 
 import mujoco
@@ -39,7 +39,7 @@ def test_falls_without_thrust(sim):
 
 
 def test_stock_moment_authority_is_a_placeholder(sim):
-    """Records the trap in CLAUDE.md: full roll command gives under 1 rad/s^2, with a negative sign."""
+    """Records a trap in this model: full roll command gives under 1 rad/s^2, with a negative sign."""
     model, data = sim
     data.ctrl[1] = 1.0
     mujoco.mj_forward(model, data)

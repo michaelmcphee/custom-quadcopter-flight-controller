@@ -1,6 +1,6 @@
 # Shopping list
 
-Prices in CAD, checked on 2026-12-29 and 30. **Orders 1 to 3 were placed on 2026-12-30**, according to the owner. The total is about **355 to 470 CAD** with tax, shipping and spares. The first three come to about 231.63, from the carts and not from receipts.
+Prices in CAD, checked on 2026-12-29 and 30. **Orders 1 to 3 were placed on 2026-12-30.** The total is about **355 to 470 CAD** with tax, shipping and spares.
 
 | Order | When | Parts | Shipping | With 13% HST |
 |---|---|---|---|---|
@@ -30,12 +30,12 @@ Check each box against the lists below. Two things to look at first:
 - **Screws:** Rotor Village's M3 x 10 is out of stock, and its 8 mm ones are too short for 6 mm of thread. Do not take DigiKey's 97791003111: it is nylon and cannot cut a thread.
 - **O-rings:** no DigiKey part of this size found by searching the web.
 
-**Still open:** does the owner have, or can they borrow, the tools under "You also need"? The lab power supply matters most. Without it, the motor test needs a battery plug soldered to wires.
+**Still open:** the tools under "You also need". The lab power supply matters most. Without it, the motor test needs a battery plug soldered to wires.
 
 What was checked, and what could not be, is in [DECISIONS.md](DECISIONS.md), "Design check before ordering the parts".
 
 ## 1. Rotor Village
-Shipping is a real quote to Waterloo by Canada Post. The shop is closed until January 1. It estimates arrival by January 11.
+Shipping is a quote by Canada Post.
 
 | Part | Qty | Price | Stock |
 |---|---|---|---|
