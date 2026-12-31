@@ -1,6 +1,6 @@
 # Shopping list
 
-Prices in CAD, checked on 2026-12-29 and 30. **Orders 1 to 3 were placed on 2026-12-30**, according to the owner. The total is about **355 to 470 CAD** with tax, shipping and spares. The first three come to about 231.63 with one motor set, from the carts and not from receipts.
+Prices in CAD, checked on 2026-12-29 and 30. **Orders 1 to 3 were placed on 2026-12-30**, according to the owner. The total is about **355 to 470 CAD** with tax, shipping and spares. The first three come to about 231.63, from the carts and not from receipts.
 
 | Order | When | Parts | Shipping | With 13% HST |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Prices in CAD, checked on 2026-12-29 and 30. **Orders 1 to 3 were placed on 2026
 
 ## When the parts arrive
 Check each box against the lists below. Two things to look at first:
-- **Motor sets:** the plan was one. The cart showed two before the order, so note here how many came. A second set is the spare set, and order 4 falls away.
+- **Motors:** one set was ordered, so 4 motors, 2 CW and 2 CCW, and 4 propellers of 75 mm.
 - **Flow sensor cable:** probably in the box, not confirmed. Rotor Village lists only the sensor. [Another shop's manual](https://www.rotorama.cz/assets/docs/244d757fe90b4e41882c907537198667/50812-1/manual-mtf-02p-en.pdf) lists three cables, one of them SH1.0-4P to SH1.0-4P, 15 cm, which is ours. A buyer at [MicoAir's own store](https://store.micoair.com/product/mtf-02p/) also got three. It is not needed before the board is here.
 
 **Both battery wires are red.** Wrap black tape around both ends of one piece before soldering, and always use that one for minus. Check + and - with a multimeter before a battery goes in.
