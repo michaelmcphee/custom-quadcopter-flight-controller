@@ -4,3 +4,4 @@ scipy>=1.13
 matplotlib>=3.9
 imageio[ffmpeg]>=2.34
 pytest>=8
+pyserial>=3.5

@@ -17,7 +17,7 @@ Milestones 1 and 2 of 6 are done, both in simulation. The drone, its circuit boa
 | 1 | Hover in simulation with a cascaded PID | Done |
 | 2 | LQR against PID on the same path, noise and wind | Done |
 | 3 | EKF, flying from noisy sensors instead of true state | Flying in simulation, comparison not finished |
-| 4 | My own drone flies: circuit board, printed frame, measured motors | Board and frame designed, parts ordered |
+| 4 | My own drone flies: circuit board, printed frame, measured motors | Board and frame designed, ESP32 modules tested, other parts ordered |
 | 5 | My own code flies it, compared with simulation | |
 | 6 | Follow a target and find it again after it is hidden | |
 
@@ -140,7 +140,8 @@ The last six print tables and save plots and videos in `out/`.
 - `sim/` drone model, parts list, sensors, wind, simulation runner, benchmarks and demos
 - `hardware/frame/` the frame and the motor test parts, drawn in Python with build123d, and their print files
 - `hardware/board/` the circuit board: scripts, KiCad files and order files
-- `tests/` checks on signs, stability margins, flight performance, the print file and the circuit board
+- `firmware/` programs for the ESP32, so far a test of the bare module
+- `tests/` checks on signs, stability margins, flight performance, the print file, the circuit board and the ESP32 test
 - `docs/` plan, drone design, shopping list and decisions
 
 The oldest commits are from the first version of this project, a custom STM32 flight controller board for a bigger drone. That design was dropped in December 2026.

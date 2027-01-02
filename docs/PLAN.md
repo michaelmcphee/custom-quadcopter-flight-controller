@@ -28,7 +28,7 @@ While waiting for parts
 - [x] Design, parts list and a check against manuals and datasheets (`DESIGN.md`, `SHOPPING.md`, `python -m sim.design_check`)
 - [x] Final check in [SHOPPING.md](SHOPPING.md), then ordered from Rotor Village, Amazon and DigiKey on 2026-12-30
 - [x] Frame, motor fit gauge and motor test stand, ready to print and checked against the parts list (`hardware/frame/frame.py`, `tests/test_frame.py`). Settings are in `DESIGN.md`, Frame
-- [ ] **Next, at the desk:** the bare ESP32 over USB, with its antenna clipped on and nothing else connected. A small program of our own shows that building, flashing, reading its output and Wi-Fi work from this laptop
+- [x] The bare ESP32 over USB, with its antenna clipped on and nothing else connected. Building, flashing, a 500 Hz log and Wi-Fi work from this PC, on both modules (`firmware/usb_test/`). It showed what can freeze the control loop, see `DESIGN.md`, What the software must handle
 - [ ] **Next, at the printer:** print the fit gauge and the test stand. Print the frame once a motor has been tried in the gauge, and set `BORE` first if another ring holds better
 - [x] Circuit in KiCad, every part with its JLCPCB number and in stock (`hardware/board/circuit.py`, `tests/test_board.py`)
 - [x] Board layout, all parts on one side, with the order files (`hardware/board/layout.py`). Not ordered yet

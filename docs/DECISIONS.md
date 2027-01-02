@@ -2,6 +2,33 @@
 
 Newest first. Add an entry when a choice would be annoying to rediscover.
 
+## 2027-01-02: First program on the ESP32, and what freezes its control loop
+**Arduino with ESP32 version 4.0.0,** built with `arduino-cli`. Flix asks for exactly this version, so Flix and our own code share one set of tools. `pyserial` is a new dependency, because the PC needs it to read the USB port. Commands are in `firmware/README.md`.
+**The test copies what the drone will do:** a 500 Hz log over USB, and the ESP32 making its own Wi-Fi network, as in Flix. Limits were fixed before the first run.
+**Both modules pass now:**
+
+| | Module 1 | Module 2 | Limit |
+|---|---|---|---|
+| Log lines lost or damaged, of 5000 | 0 | 0 | 0 |
+| Log rate on the PC's clock | 500.005 Hz | 500.005 Hz | 500 Hz, within 0.1% |
+| Longest 2 ms step, Wi-Fi off and on | 2.00 and 2.07 ms | 2.00 and 2.03 ms | 2.5 ms |
+| USB there and back, median | 1.0 ms | 1.0 ms | 5 ms |
+| Wi-Fi packets lost, of 500 | 0 | 0 | 1% |
+| Wi-Fi there and back, 95% | 7.7 ms | 12.6 ms | 20 ms |
+| Wi-Fi signal on the desk | -37 dBm | -43 dBm | -60 dBm |
+
+**The first version failed one limit,** the longest step of the 500 Hz loop with Wi-Fi on. There were three causes:
+
+| Cause | How late | Cure |
+|---|---|---|
+| Arduino saves the Wi-Fi settings to flash memory at every start. Erasing flash stops both cores | 34 to 38 ms, in 10 of 64 starts and stops | `WiFi.persistent(false)`: 0 of 48 |
+| The loop waited for the system tick. Core 0 counts it for both cores, and also runs Wi-Fi | up to 0.5 ms, about every other second | A hardware timer on core 1 wakes the loop: 0.03 ms |
+| Arduino handles Wi-Fi events on core 1 with priority 19, and the loop had 10 | up to 0.15 ms | Priority 23: 0.06 ms |
+
+With a PC joining the network, the loop was 0.67 ms late before the first and third cure, and 0.07 ms after both. Which of the two did it was not separated.
+The first one matters most. In simulation the PID flies with 16 ms of delay and not with 18. The rules for our own code are in `DESIGN.md`, "What the software must handle". Flix already avoids flash while its motors run.
+Not checked: with the IMU, motors or battery connected, Wi-Fi from further away than the desk, and anything longer than about 10 s.
+
 ## 2027-01-01: Our circuit board
 Drawn, checked and ready for a quote. Nothing is ordered.
 **The board is Python code,** like the frame. `circuit.py` has one table with every part and connection, `layout.py` the positions and the copper. Both write normal KiCad files. Every value is in one place, a change shows up in git as a changed line, and the same input gives the same file. The price is a small track finder (A*) of our own, which is enough for 20 thin signals. The wide copper is drawn by hand.

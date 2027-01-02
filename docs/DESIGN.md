@@ -194,6 +194,9 @@ All ESTIMATE, from assumed stiffness. The foam delays what the IMU feels by less
 - The proof is on the real board: log the IMU over USB and tap the frame. It should ring below 120 Hz. Then run the motors and compare the noise with `OWN_SENSORS`.
 
 ## What the software must handle
+- **Nothing may write to flash memory while the drone flies.** Erasing a block stops both cores for 34 to 38 ms, measured on our ESP32, and in simulation the PID does not survive 18. That includes saved settings and Wi-Fi: call `WiFi.persistent(false)` before starting it.
+- **The IMU interrupt or a timer on core 1 wakes the control loop,** with a priority above 19. A loop that waits for the system tick is up to 0.5 ms late whenever Wi-Fi is on. Numbers in `DECISIONS.md`, 2027-01-02.
+- **Never wait for USB:** `Serial.setTxTimeoutMs(0)`. The default can wait 100 ms when nobody reads.
 - The flow sensor gives no usable reading below 8 cm, and needs more than 60 lux of light and a floor with some texture.
 - It arrives set to AUTO, which looks for known flight controllers. Our code has to switch it to its Micolink protocol with a command. The solder pads on its back cannot select that one. Its front is the edge with the two range lenses.
 - It reports speed divided by height in whole cm/s. Whether it already removes rotation is not documented. Test it by tilting it by hand.
