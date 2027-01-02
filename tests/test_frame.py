@@ -99,10 +99,14 @@ def test_motors_fit_and_are_held(frame):
 
 
 def test_board_screws_cut_into_the_posts(frame):
-    """M3 screws cut their own thread in a 2.8 mm hole, so there are no nuts. 6 mm of thread at least."""
+    """M3 screws cut their own thread in a 2.8 mm hole, so there are no nuts. 6 mm of thread at least.
+
+    An M3 x 12 that stops 0.5 mm above the board ends at z = -6.5. The posts end at 1, with 3 mm of foam up to the board.
+    """
     for x, y in ((HOLES, HOLES), (-HOLES, HOLES), (-HOLES, -HOLES), (HOLES, -HOLES)):
-        assert not inside(frame, ring(x, y, 1.3, np.arange(-4, 6, 0.5))).any()
-        assert inside(frame, ring(x, y, 2.2, np.arange(-3.6, 2.5, 0.5))).all()
+        assert not inside(frame, ring(x, y, 1.3, np.arange(-7, 6, 0.5))).any()
+        assert inside(frame, ring(x, y, 2.2, np.arange(-5.5, 1, 0.5))).all()
+        assert not inside(frame, ring(x, y, 2.2, (1.1, 2.5, 3.9))).any()  # room for the foam
 
 
 @pytest.mark.parametrize("name", CLEAR)

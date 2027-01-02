@@ -10,6 +10,12 @@ __pycache__/
 .pytest_cache/
 MUJOCO_LOG.TXT
 
+# KiCad: window positions, caches, lock files and its own backups
+*.kicad_prl
+fp-info-cache
+~*.lck
+*-backups/
+
 # Environments belong outside OneDrive
 .venv/
 venv/

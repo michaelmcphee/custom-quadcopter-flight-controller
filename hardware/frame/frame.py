@@ -30,7 +30,7 @@ WEB, THIN = 1.2, 0.9  # walls of the arms and the battery bay, and of the smalle
 FLOOR, ROOF, LID = 0.8, 1.0, 1.0  # floor under arms and battery, roof over the battery, lids on the arm roots
 SEAT = -2.0  # bottom of the motors
 CEILING = -2.0  # top of the battery, and of the foam tape on the flow sensor
-RUBBER = 1.4  # a 1.5 mm rubber ring under the board, squeezed
+FOAM = 3.0  # soft foam ring between post and board, keeps motor vibration away from the IMU
 PILOT = 2.8  # M3 screws cut their own thread in this hole
 SLIT, WIRES = 1.6, 5.0  # slit that lets a grip open, and the wider window for the motor wires below it
 
@@ -109,7 +109,7 @@ def frame():
     length = THIN / 2 - back - bay_wall
     body += prism(left_right(Pos(-bay_wall - length / 2, 6.75) * Rectangle(length, 5.5)), CEILING, CEILING + 0.8)
     # Posts for the board go down to the bed, which also ties the arm walls together. The grips are the legs.
-    body += prism(four(Pos(HOLES, HOLES) * Circle(3)), LEG, BOARD - RUBBER)
+    body += prism(four(Pos(HOLES, HOLES) * Circle(3)), LEG, BOARD - FOAM)
     body += prism(four(Pos(M, M) * Circle(GRIP)), LEG, GRIP_TOP)
 
     # Inside a grip, from the floor up: hollow leg, cone, seat for the motor, then the hole that holds it

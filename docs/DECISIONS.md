@@ -2,6 +2,18 @@
 
 Newest first. Add an entry when a choice would be annoying to rediscover.
 
+## 2027-01-01: Our circuit board
+Drawn, checked and ready for a quote. Nothing is ordered.
+**The board is Python code,** like the frame. `circuit.py` has one table with every part and connection, `layout.py` the positions and the copper. Both write normal KiCad files. Every value is in one place, a change shows up in git as a changed line, and the same input gives the same file. The price is a small track finder (A*) of our own, which is enough for 20 thin signals. The wide copper is drawn by hand.
+**IMU: MPU-6000 instead of MPU-6050.** The MPU-6050 now costs 20.19 USD, the MPU-6000 13.50. Both share one datasheet and one driver. Only pin 8 has another job, and 3.3 V is right for both, so either fits this board. Two finished boards cost about 71 USD before bare boards, shipping and tax, against 82.
+Cheaper chips need JLCPCB's "Standard" service: an ICM-40609-D costs 3.90 but brings the total to 81 to 112 USD. ST's LSM6DSVE is 6.19 and quieter, but I found no datasheet, so its pins cannot be checked. The ICM-42688-P costs 20 and Flix has no driver for it.
+**Inductor: Sunlord SWPA4030S1R0NT.** Only 9 of the old one were left.
+**Motors switch at 20 kHz, not 25.** 25 kHz lies inside the range where the gyro drives its own sensor. Software only.
+**Foam under the board, not O-rings.** O-rings are far too stiff for a 13 g board and would let all vibration through. Racing drone bobbins are worse than nothing. Numbers in `DESIGN.md`, "Why foam", all ESTIMATE. The posts became 1.6 mm shorter and the screws 2 mm longer. The strength of the frame was not calculated again, because only the top of the posts changed.
+**The copper resists more than assumed.** The old guess was 3 mohm per motor, and my limit for this layout was the same. The real shapes give 7 to 10 mohm with all four motors on. Steering the signals away from the large currents saved about 1 mohm. The rest is distance: one battery plug has to reach four corners through 35 um of copper. `sim/design_check.py` now uses 10 mohm. Thrust changes by less than 1%, so thicker copper is not worth its price.
+JLCPCB's preview shows every part turned the right way, and all 18 part numbers were found.
+Not checked: the real board and the real flow sensor cable.
+
 ## 2026-12-30: The frame is now Python code (build123d)
 Chosen because build123d worked well in my capstone. `hardware/frame/frame.py` draws the frame, the fit gauge and the test stand, and writes the print files. It replaces the design made in Claude's 3D Builds, which could not be rebuilt from this repo.
 **One number sets the motor hole:** `BORE` in `sim/parts.py`. The CAD, the simulator and the tests all read it. A test fails if the frame was not rebuilt after a change.

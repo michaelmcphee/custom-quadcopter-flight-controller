@@ -10,14 +10,14 @@ The PID below also flies this drone in your browser, on [my website](https://mic
 
 ## Status
 
-Milestones 1 and 2 of 6 are done, both in simulation. The drone is designed and its frame is ready to print, but nothing has been built or flown yet.
+Milestones 1 and 2 of 6 are done, both in simulation. The drone, its circuit board and its frame are designed, but nothing has been built or flown yet.
 
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Hover in simulation with a cascaded PID | Done |
 | 2 | LQR against PID on the same path, noise and wind | Done |
 | 3 | EKF, flying from noisy sensors instead of true state | Flying in simulation, comparison not finished |
-| 4 | My own drone flies: circuit board, printed frame, measured motors | Frame ready to print, parts chosen |
+| 4 | My own drone flies: circuit board, printed frame, measured motors | Board and frame designed, parts ordered |
 | 5 | My own code flies it, compared with simulation | |
 | 6 | Follow a target and find it again after it is hidden | |
 
@@ -27,7 +27,11 @@ The next steps are in [docs/PLAN.md](docs/PLAN.md), and the reasons behind each 
 
 ![Top and side view of the drone, to scale](docs/img/layout.png)
 
-About 71 g and 155 mm across, with an ESP32-S3, four brushed motors, an IMU, and one small sensor that looks down for height and speed over the floor. I design the circuit board and the [printed frame](hardware/frame/), and a factory solders the parts onto the board. The circuit builds on the open [xiao-s3-drone](https://github.com/AmeyaUpalanchi/xiao-s3-drone).
+About 72 g and 155 mm across, with an ESP32-S3, four brushed motors, an IMU, and one small sensor that looks down for height and speed over the floor. I design the [circuit board](hardware/board/) and the [printed frame](hardware/frame/), and a factory solders the parts onto the board. The circuit builds on the open [xiao-s3-drone](https://github.com/AmeyaUpalanchi/xiao-s3-drone).
+
+![The circuit board, drawn by KiCad](docs/img/board.png)
+
+The board is written in Python too. One script holds the circuit, a second places the parts and finds the tracks, and a third calculates the resistance of the finished copper. KiCad's rule checks and the tests find no faults, but it has not been made yet.
 
 On paper it has 1.4 to 1.8 times the thrust it needs to hover, depending on the battery. In simulation both controllers below fly it, also with 20% more mass or 50% more motor lag than planned. The full design is in [docs/DESIGN.md](docs/DESIGN.md) and the parts are in [docs/SHOPPING.md](docs/SHOPPING.md).
 
@@ -135,7 +139,8 @@ The last six print tables and save plots and videos in `out/`.
 - `control/` controllers, mixer, path and parameters, with no simulator code so it can be ported to C
 - `sim/` drone model, parts list, sensors, wind, simulation runner, benchmarks and demos
 - `hardware/frame/` the frame and the motor test parts, drawn in Python with build123d, and their print files
-- `tests/` checks on signs, stability margins, flight performance and the print file
+- `hardware/board/` the circuit board: scripts, KiCad files and order files
+- `tests/` checks on signs, stability margins, flight performance, the print file and the circuit board
 - `docs/` plan, drone design, shopping list and decisions
 
 The oldest commits are from the first version of this project, a custom STM32 flight controller board for a bigger drone. That design was dropped in December 2026.
@@ -146,4 +151,4 @@ Motor thrust is from [notblackmagic.com](https://notblackmagic.com/projects/moto
 
 ## License
 
-The code and the frame are under the [MIT License](LICENSE). The circuit board files will be under CERN-OHL-S-2.0, because the circuit follows xiao-s3-drone.
+The code and the frame are under the [MIT License](LICENSE). The circuit board in `hardware/board/` is under [CERN-OHL-S-2.0](hardware/board/LICENSE), because the circuit follows xiao-s3-drone.

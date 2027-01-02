@@ -23,12 +23,12 @@ PARTS = {
     "ESP32": (3.0, (0, 0, 18.1), (21, 17.8, 4.2), "ESTIMATE, with pins"),
     "Wi-Fi antenna": (1.0, (31.15, 0, -7), (0.4, 30, 8), "ESTIMATE, comes with the ESP32, stands on the front wall"),
     "IMU": (0.1, (0, 0, 5.5), (4, 4, 0.9), "ESTIMATE, a bare chip under the ESP32"),
-    "5 V supply": (0.4, (0, 17, 6.5), (12, 9, 3), "ESTIMATE, chip, inductor and capacitors"),
+    "5 V supply": (0.4, (1.5, 18, 6.5), (9.5, 11.5, 3), "ESTIMATE, chip, inductor and capacitors"),
     "small parts and solder": (2.5, (0, 0, 6), (45, 45, 2), "ESTIMATE"),
     "plug, wires, sockets": (3.5, (0, -10, 5), (30, 30, 8), "ESTIMATE"),
     # These two are not boxes. The size is that of a box with the same inertia.
-    "screws": (3.8, (0, 0, 2.6), (73, 73, 12), "4 steel M3 x 10, calculated"),
-    "printed frame": (16.3, (-0.2, 0, -4.2), (96, 96, 20), "PrusaSlicer, PLA, limit 18 g"),
+    "screws": (4.2, (0, 0, 3.1), (73, 73, 12), "4 steel M3 x 12, calculated"),
+    "printed frame": (16.2, (-0.2, 0, -4.2), (96, 96, 20), "PrusaSlicer, PLA, limit 18 g"),
 }
 HOLES = 42.27 / 2  # mm: M3 holes, same square as the open xiao-s3-drone board, so either board fits the frame
 CAMERA_TOP = 31.0  # mm: top of the ESP32 once the 15 mm tall camera version is in the same socket

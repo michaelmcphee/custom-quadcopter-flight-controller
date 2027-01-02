@@ -1,14 +1,14 @@
 # Shopping list
 
-Prices in CAD, checked on 2026-12-29 and 30. **Orders 1 to 3 were placed on 2026-12-30.** The total is about **355 to 470 CAD** with tax, shipping and spares.
+Prices in CAD, checked on 2026-12-29 and 30. **Orders 1 to 3 were placed on 2026-12-30.** The total is about **395 to 445 CAD** with tax, shipping and spares.
 
 | Order | When | Parts | Shipping | With 13% HST |
 |---|---|---|---|---|
 | 1. Rotor Village (Manitoba) | ordered | 119.10 | 15.03 | **151.57** |
 | 2. Amazon.ca, motors | ordered | 33.85 | free | **33.85**, no tax at checkout |
-| 3. DigiKey Canada, ESP32 and its pins | ordered | 25.89 | 15.00 | **46.21** |
+| 3. DigiKey Canada, ESP32 and its pins | arrived | 25.89 | 15.00 | **46.21** |
 | 4. Spare motor set | after the motor test | 20 to 34 | not checked | about 23 to 38 |
-| 5. JLCPCB, boards with all parts soldered on | after the motor test | | | 95 to 185, ESTIMATE |
+| 5. JLCPCB, boards with all parts soldered on | after the motor test | | | 130 to 155, ESTIMATE |
 | 6. Screws and wire, if you have none | any time | | | 10 to 20, ESTIMATE |
 
 ## When the parts arrive
@@ -26,9 +26,9 @@ Check each box against the lists below. Two things to look at first:
 | Battery | 58 x 18 x 6.2 mm | 19 mm wide and 9.2 mm high, open at both ends |
 | Flow sensor | 21.6 x 16 x 6.5 mm | 0.3 mm on each side |
 
-**Small parts still to buy.** Only the cable tie and strong tape are needed for the motor test. Screws, O-rings and foam tape wait until the board arrives. Buy them locally, RidgidWare first. Its stock and holiday hours are not confirmed.
-- **Screws:** Rotor Village's M3 x 10 is out of stock, and its 8 mm ones are too short for 6 mm of thread. Do not take DigiKey's 97791003111: it is nylon and cannot cut a thread.
-- **O-rings:** no DigiKey part of this size found by searching the web.
+**Small parts still to buy.** Only the cable tie and strong tape are needed for the motor test. Screws, foam and foam tape wait until the board arrives. Buy them locally, RidgidWare first. Its stock and holiday hours are not confirmed.
+- **Screws:** 12 mm long now, because the board sits on 3 mm of foam. Rotor Village's 8 mm ones are too short for 6 mm of thread. Do not take DigiKey's 97791003111: it is nylon and cannot cut a thread.
+- **Foam** instead of the O-rings: soft, 3 mm thick. `DESIGN.md` says why, and how to test a piece on the kitchen scale.
 
 **Still open:** the tools under "You also need". The lab power supply matters most. Without it, the motor test needs a battery plug soldered to wires.
 
@@ -64,14 +64,27 @@ Places to look for the same kind, stock not confirmed: [powerday](https://www.am
 | [Pin strip, 40 pins](https://www.digikey.ca/en/products/detail/sullins-connector-solutions/PRPC040SAAN-RC/2775214), enough for both | PRPC040SAAN-RC | **1** | 1.85 |
 
 The version with pins already on, 102010634, is on backorder until 4 February 2027. So we solder 14 pins ourselves, on one board. The spare can wait.
-**The pins are not in the bag.** DigiKey's [sheet](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6209/Seeed%20113991114.pdf) says "The Pins are no Longer Included". The Wi-Fi antenna is.
+**The pins were in the bag after all,** two rows of 7 for each module, and so was a Wi-Fi antenna each. The separate pin strip is now a spare. DigiKey's [sheet](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6209/Seeed%20113991114.pdf) says "The Pins are no Longer Included", which was wrong for ours.
 FedEx for 15.00 was the only shipping option at checkout.
 **Not the C5, C3 or C6.** They look the same but have another chip and other pin numbers. "Sense" is the camera version, for later.
 
 ## 4. JLCPCB, not yet
 Two finished boards and three bare ones. Order only after the motor test and the checklist in [DESIGN.md](DESIGN.md).
-The parts list with JLCPCB numbers is in `DESIGN.md`. The estimate uses their [published fees](https://jlcpcb.com/help/article/pcb-assembly-price): about 50 to 65 USD for assembly and parts, 2 to 5 for the boards, 8 to 20 for shipping, then 13% tax. The real quote needs our finished files, and it is free. The widest gap is the IMU chip: listings for the same part go from 2 to 19 USD.
-If one part does not fit their cheaper service, the other one costs at least 17 USD more.
+The estimate uses their [published fees](https://jlcpcb.com/help/article/pcb-assembly-price): about 71 USD for assembly and parts, 2 to 5 for the boards, 8 to 20 for shipping, then 13% tax.
+
+**Free quote, no order.** The files are in `hardware/board/fab/`. On [jlcpcb.com](https://jlcpcb.com):
+1. Upload `gerbers.zip`. Then set these, and leave the rest as it is:
+   - Thickness **1.0 mm**.
+   - Surface finish **LeadFree HASL**, not OSP. We solder the wires by hand after the factory is done. JLCPCB's [own advice](https://jlcpcb.com/help/article/jlcpcb-surface-finish) gives OSP a shorter life and fewer solderings.
+   - Via plating **Not Specified**. The choice is only how the copper in the holes gets started, and ours carry little current each.
+   - Confirm production file **Yes**. JLCPCB [adds two or three 1.15 mm holes](https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order) near the corners, to hold the board. They belong in the bare rings around our screw holes.
+2. Switch on PCB Assembly: **Economic**, top side, **2** boards assembled, confirm parts placement **Yes**.
+3. Upload `parts.csv` as the BOM and `positions.csv` as the CPL file.
+4. Compare the preview with `hardware/board/parts.pdf`. Look at the dot of the IMU, the stripe of the diodes and the legs of the MOSFETs.
+5. In the cart, pick **Global Standard Direct Line** for shipping. It takes 8 to 12 business days and costs far less than the express couriers. Import tax is paid at checkout with this one. The couriers collect it at the door, with a handling fee. It has limits on weight (1.5 kg) and order value (99 dollars). Pick it again each time, because the cart goes back to UPS.
+   Then open the coupons and pick the **SMT** one. Only one counts per order, and the one for shipping does not work with this cheap line.
+6. Compare the total with JLCPCB's desktop app, JLCONE. It showed a lower price for this order on 2027-01-02.
+7. Write down the price, and stop before paying.
 
 ## 5. Later
 - **Camera, milestone 6:** XIAO ESP32-S3 Sense, Pre-Soldered (102010635). It plugs into the same sockets. The version without pins was 27.89 at DigiKey and out of stock.
@@ -83,8 +96,8 @@ If one part does not fit their cheaper service, the other one costs at least 17 
 No local store that I found lists these motors or the flow sensor.
 
 ## You also need
-- **To borrow:** a lab power supply (3.5 V, 4 A) with clips for the motor test, and a soldering iron with solder for about 25 joints.
+- **To borrow:** a lab power supply (3.5 V, 4 A) with clips for the motor test, and a soldering iron with solder for about 26 joints.
 - Multimeter, kitchen scale that reads 0.1 g, USB-C cable, USB-C power adapter (30 W charges fastest), safety glasses.
-- For the frame: 4 M3 x 10 screws with a round head, no nuts. 8 small O-rings, 3 mm inside and 1.5 mm thick. Double-sided foam tape, about 1 mm thick, and a rubber band.
+- For the frame: 4 M3 x 12 screws with a round head, no nuts. Soft foam, 3 mm thick, a piece of a few centimetres. Double-sided foam tape, about 1 mm thick, and a rubber band.
 - For the motor test: a cable tie 2.5 mm wide, 3 mm at most, and strong tape.
 - Black tape, to mark one of the two red wires as minus.

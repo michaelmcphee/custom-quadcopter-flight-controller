@@ -21,7 +21,9 @@ USABLE = 0.8  # ESTIMATE, leaves some charge to protect the battery
 ELECTRONICS_W = 0.2 * 5 / 0.88
 # Ohm between the battery cell and a motor. All ESTIMATE, except the 27 mohm of the switch (IRLML6244 datasheet, most at 2.5 V)
 SHARED_OHM = 0.030  # cell 15, plug 4, leads 5, protection transistor 6 mohm. Carries all four motors
-MOTOR_OHM = 0.056  # switch 27, two 60 mm wires of 28 AWG 26, copper 3 mohm. Carries one motor
+# Copper of our board, there and back, with all four motors on. Worst motor of hardware/board/copper.py, rounded up
+BOARD_OHM = 0.010
+MOTOR_OHM = 0.053 + BOARD_OHM  # switch 27, two 60 mm wires of 28 AWG 26 mohm. Carries one motor
 
 
 def propeller_gap(part: str) -> float:
@@ -109,7 +111,7 @@ def draw_layout(path):
     box(top, "5 V supply", flip, "5 V", zorder=4)
     top.text(17, 0, "battery\nplug,\ncapacitors", ha="center", va="center", fontsize=9, color=muted, zorder=5)
     for x, y in product((-HOLES, HOLES), repeat=2):
-        top.add_patch(Circle((x, y), 1.6, fc="white", ec=ink, zorder=5))
+        top.add_patch(Circle((x, y), 2.0, fc="white", ec=ink, zorder=5))
     names = ["M1 front right\ncounterclockwise", "M2 back right\nclockwise",
              "M3 back left\ncounterclockwise", "M4 front left\nclockwise"]
     for name, (x, y) in zip(names, CORNERS):

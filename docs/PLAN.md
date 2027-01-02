@@ -17,9 +17,9 @@ Each milestone ends with something worth showing, so stopping after any of them 
 | 6 | Target following | The drone keeps a moving target in view, then finds it again after it is hidden |
 
 ## Limits on money and time
-- Total 500 CAD. Everything for the first drone is about 355 to 470. The boards are the open part, and we see their real price before paying. There is no room for a second batch, and the camera (about 30 to 50) only fits if the boards are not at the top of their range.
+- Total 500 CAD. Everything for the first drone is about 395 to 445. The boards are the open part, and we see their real price before paying. There is no room for a second batch, and the camera (about 30 to 50) only just fits.
 - I place every order myself.
-- If our first circuit board does not work, stop and choose: fix it by hand, pay for a second batch (95 to 185), or order the open xiao-s3-drone board, which fits the same frame.
+- If our first circuit board does not work, stop and choose: fix it by hand, pay for a second batch (130 to 155), or order the open xiao-s3-drone board, which fits the same frame.
 
 ## Milestone 4 tasks
 Order matters: measure one motor and finish the checklist before paying for boards.
@@ -28,9 +28,11 @@ While waiting for parts
 - [x] Design, parts list and a check against manuals and datasheets (`DESIGN.md`, `SHOPPING.md`, `python -m sim.design_check`)
 - [x] Final check in [SHOPPING.md](SHOPPING.md), then ordered from Rotor Village, Amazon and DigiKey on 2026-12-30
 - [x] Frame, motor fit gauge and motor test stand, ready to print and checked against the parts list (`hardware/frame/frame.py`, `tests/test_frame.py`). Settings are in `DESIGN.md`, Frame
-- [ ] **Next:** print the fit gauge and the test stand. Print the frame once a motor has been tried in the gauge, and set `BORE` first if another ring holds better
-- [ ] Circuit in KiCad from the tables in `DESIGN.md`, every part with its JLCPCB number and in stock. KiCad is not installed yet
-- [ ] Board layout, all parts on one side. Files for the board, parts list and part positions. Not ordered yet
+- [ ] **Next, at the desk:** the bare ESP32 over USB, with its antenna clipped on and nothing else connected. A small program of our own shows that building, flashing, reading its output and Wi-Fi work from this laptop
+- [ ] **Next, at the printer:** print the fit gauge and the test stand. Print the frame once a motor has been tried in the gauge, and set `BORE` first if another ring holds better
+- [x] Circuit in KiCad, every part with its JLCPCB number and in stock (`hardware/board/circuit.py`, `tests/test_board.py`)
+- [x] Board layout, all parts on one side, with the order files (`hardware/board/layout.py`). Not ordered yet
+- [x] Free quote from JLCPCB with the files in `hardware/board/fab/`, steps in `SHOPPING.md`. Every part was found, the preview is right, and the price is inside the estimate
 
 Before paying for boards
 - [ ] One motor with propeller in the printed test stand, taped down on a kitchen scale, on a lab supply at 3.5 V and 4.2 V: thrust and current. **Go on only above 26 g at 3.5 V**
@@ -39,6 +41,7 @@ Before paying for boards
 
 On the desk with the real board, propellers off unless stated
 - [ ] Check for shorts, then USB only. The ESP32 reads the IMU at 500 Hz and the flow sensor at 50 Hz, and logs to the laptop
+- [ ] Board on its foam: tap the frame and log the IMU. It should ring below 120 Hz
 - [ ] Sensor noise and bias at rest, and the flow signs and tilt response by hand. Put the values in `OWN_SENSORS`
 - [ ] Solder the plug and motors. Battery without propellers: motor order, direction, all off at startup
 - [ ] One propeller on, drone clamped on the scale: thrust against duty and battery voltage

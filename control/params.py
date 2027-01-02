@@ -20,7 +20,7 @@ Sources
 [TOF]  same firmware commit, src/modules/src/kalman_core/mm_tof.c and src/deck/drivers/src/zranger2.c
 [NBM]  notblackmagic.com/projects/motor-test-stand, generic 8520 motor with a 75 mm Tello propeller
 [MTF]  micoair.com/en/docs, pages "MTF-02/02P sensors" and "Micolink"
-[MPU]  InvenSense MPU-6050 datasheet, PS-MPU-6000A-00 revision 3.4, section 6.2
+[MPU]  InvenSense MPU-6000 and MPU-6050 datasheet, PS-MPU-6000A-00 revision 3.4, section 6.2
 """
 from dataclasses import dataclass
 from math import radians, sqrt
@@ -135,12 +135,12 @@ CRAZYFLIE_SENSORS = SensorParams(
     flow_min_height=0.08,  # ESTIMATE: shortest distance usually quoted for the PMW3901
 )
 
-OWN_SENSORS = SensorParams(  # MPU-6050 and MicoAir MTF-02P
+OWN_SENSORS = SensorParams(  # MPU-6000 and MicoAir MTF-02P
     gyro_noise=0.05,  # ESTIMATE, mostly motor vibration, as on the Crazyflie
     gyro_bias=radians(0.2),  # ESTIMATE: what is left after averaging the gyro at rest before takeoff
     accel_noise=0.5,  # ESTIMATE, mostly motor vibration, as on the Crazyflie
     # ESTIMATE: what is left after calibrating it on six sides, about 1 degree of false tilt.
-    # Without calibration the MPU-6050 may be off by 50 mg in x and y and 80 mg in z [MPU].
+    # Without calibration the MPU-6000 may be off by 50 mg in x and y and 80 mg in z [MPU].
     accel_bias=0.020 * GRAVITY,
 
     range_hz=50,  # [MTF]
